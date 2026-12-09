@@ -2,13 +2,13 @@ import { useParams } from 'react-router-dom'
 import { ButtonLink } from '../../../global/components/ButtonLink'
 import { FEATURED_VOTING_ID } from '../../../global/constants/appConstants'
 import { juryPaths } from '../../../routes/paths'
-import { useJuryCriteria } from '../../voting/hooks/useVotingData'
+import { useProfileCriteria } from '../hooks/useProfileCriteria'
 import { JuryHeading } from '../components/JuryHeading'
 import { JuryLayout } from '../components/JuryLayout'
 
 export default function JuryGuidePage() {
   const { votingSlug = FEATURED_VOTING_ID } = useParams()
-  const criteria = useJuryCriteria()
+  const criteria = useProfileCriteria()
   const equalWeights = criteria.length > 0 && criteria.every((criterion) => criterion.weight === criteria[0].weight)
 
   const guideSteps = [
@@ -20,9 +20,11 @@ export default function JuryGuidePage() {
     {
       position: '02',
       title: equalWeights ? 'Todos os critérios têm o mesmo peso' : 'Cada critério tem o seu peso',
-      description: equalWeights
-        ? criteria.map((criterion) => criterion.name).join(', ') + ` valem ${criteria[0]?.weight ?? 0}% cada.`
-        : criteria.map((criterion) => `${criterion.name} (${criterion.weight}%)`).join(', ') + '.',
+      description: `${
+        equalWeights
+          ? `${criteria.map((criterion) => criterion.name).join(', ')} valem ${criteria[0]?.weight ?? 0}% cada.`
+          : `${criteria.map((criterion) => `${criterion.name} (${criterion.weight}%)`).join(', ')}.`
+      } A nota oficial do grupo soma os três perfis pelo peso total.`,
     },
     {
       position: '03',

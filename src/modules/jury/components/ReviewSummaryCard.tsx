@@ -28,7 +28,10 @@ export function ReviewSummaryCard({ groupName, criteria, scores, averageScore }:
       </ul>
 
       <div className="flex items-center justify-between border-t border-line pt-4">
-        <span className="text-fs13 font-medium text-ink">Sua média</span>
+        <span className="flex flex-col">
+          <span className="text-fs13 font-medium text-ink">Sua média</span>
+          <span className="text-fs11 text-muted">A nota oficial soma os três perfis</span>
+        </span>
         <span className="text-fs25 font-bold text-brand">{formatScore(averageScore)}</span>
       </div>
     </Card>

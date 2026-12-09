@@ -1,10 +1,14 @@
 import { Button } from '../../../global/components/Button'
 import { Card } from '../../../global/components/Card'
+import { EVALUATOR_PROFILES, type EvaluatorProfileId } from '../../voting/constants/evaluatorProfiles'
 import type { Criterion } from '../../voting/types/voting'
 
 interface CriteriaListCardProps {
   criteria: Criterion[]
-  onChangeCriterion: (criterionId: string, patch: Partial<Pick<Criterion, 'name' | 'description' | 'weight'>>) => void
+  onChangeCriterion: (
+    criterionId: string,
+    patch: Partial<Pick<Criterion, 'name' | 'description' | 'weight' | 'evaluatorProfile'>>,
+  ) => void
   onAddCriterion: () => void
   onRemoveCriterion: (criterionId: string) => void
 }
@@ -50,6 +54,22 @@ export function CriteriaListCard({
                   onChange={(event) => onChangeCriterion(criterion.id, { description: event.target.value })}
                   className="w-full rounded-field border border-line-strong bg-white px-3 py-2 text-fs12 text-muted outline-none transition-colors hover:border-muted focus:border-brand"
                 />
+                <select
+                  aria-label={`Perfil de ${criterion.name}`}
+                  value={criterion.evaluatorProfile}
+                  onChange={(event) =>
+                    onChangeCriterion(criterion.id, {
+                      evaluatorProfile: event.target.value as EvaluatorProfileId,
+                    })
+                  }
+                  className="w-full rounded-field border border-line-strong bg-white px-3 py-2 text-fs12 text-ink outline-none transition-colors hover:border-muted focus:border-brand"
+                >
+                  {EVALUATOR_PROFILES.map((profile) => (
+                    <option key={profile.id} value={profile.id}>
+                      {profile.label}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="flex flex-col items-end gap-2">
                 <div className="flex items-center gap-1">

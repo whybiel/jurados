@@ -47,7 +47,7 @@ export function RankingCard({ ranking }: { ranking: GroupRanking[] }) {
   return (
     <Card className="p-6">
       <h2 className="text-fs17 font-semibold text-ink">Classificação geral</h2>
-      <p className="text-fs11 text-muted">Média ponderada · escala de 0 a 10</p>
+      <p className="text-fs11 text-muted">Nota final com o peso de todos os perfis · escala de 1 a 10</p>
 
       <ol>
         {ranking.map((item, index) => (

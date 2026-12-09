@@ -34,6 +34,7 @@ export const criterionSchema = z.object({
   name: z.string().min(1),
   description: z.string(),
   weight: z.number().min(0).max(100),
+  evaluatorProfile: z.enum(['banca', 'mentores', 'gestores']),
 })
 
 export const scoringRuleSchema = z.object({

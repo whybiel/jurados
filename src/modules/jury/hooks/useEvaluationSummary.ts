@@ -1,12 +1,13 @@
 import { useMemo } from 'react'
-import { useGroups, useJuryCriteria } from '../../voting/hooks/useVotingData'
+import { useGroups } from '../../voting/hooks/useVotingData'
+import { useProfileCriteria } from './useProfileCriteria'
 import { useJury } from '../context/JuryContext'
 
 /** Reúne o grupo em avaliação, os critérios e a média ponderada das notas do jurado. */
 export function useEvaluationSummary() {
   const { selectedGroupId, scores } = useJury()
   const groups = useGroups()
-  const criteria = useJuryCriteria()
+  const criteria = useProfileCriteria()
 
   return useMemo(() => {
     const selectedGroup =

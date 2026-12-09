@@ -185,6 +185,7 @@ export async function createCriterion(votingId: string, data?: Partial<Criterion
     name: data?.name?.trim() || 'Novo critério',
     description: data?.description?.trim() || 'Descreva o que será avaliado.',
     weight: data?.weight ?? 0,
+    evaluatorProfile: data?.evaluatorProfile ?? 'banca',
   }
   criteriaState = [...criteriaState, criterion]
   return criterionSchema.parse(criterion)
@@ -203,6 +204,7 @@ export async function updateCriterion(
           name: data.name ?? criterion.name,
           description: data.description ?? criterion.description,
           weight: data.weight ?? criterion.weight,
+          evaluatorProfile: data.evaluatorProfile ?? criterion.evaluatorProfile,
         }
       : criterion,
   )

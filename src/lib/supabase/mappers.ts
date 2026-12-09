@@ -1,3 +1,4 @@
+import { isEvaluatorProfileId } from '../../modules/voting/constants/evaluatorProfiles'
 import type { Criterion, Group, ScoringRule, Voting, VotingResults } from '../../modules/voting/types/voting'
 import type { CriterionRow, GroupRow, VotingRow } from './types'
 
@@ -58,6 +59,7 @@ export function mapCriterionRow(row: CriterionRow): Criterion {
     name: row.name,
     description: row.description,
     weight: Number(row.weight),
+    evaluatorProfile: isEvaluatorProfileId(row.evaluator_profile) ? row.evaluator_profile : 'banca',
   }
 }
 

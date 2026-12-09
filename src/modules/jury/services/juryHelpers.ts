@@ -10,6 +10,7 @@ export function createEmptyScores(criteria: Criterion[]): ScoresByCriterion {
 export interface UpsertJuryParticipantPayload {
   votingId: string
   fullName: string
+  profile: JuryParticipant['profile']
 }
 
 export interface SubmitEvaluationPayload {

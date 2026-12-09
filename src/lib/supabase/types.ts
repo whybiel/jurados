@@ -56,6 +56,7 @@ export interface CriterionRow {
   name: string
   description: string
   weight: number
+  evaluator_profile: 'banca' | 'mentores' | 'gestores'
   created_at: string
   updated_at: string
 }
@@ -64,6 +65,7 @@ export interface JuryParticipantRow {
   id: string
   voting_id: string
   full_name: string
+  evaluator_profile: 'banca' | 'mentores' | 'gestores'
   created_at: string
   updated_at: string
 }

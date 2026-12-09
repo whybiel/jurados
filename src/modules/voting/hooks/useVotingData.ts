@@ -18,7 +18,7 @@ export function useCriteria() {
   return useVotingSession().criteria
 }
 
-/** Critérios exibidos ao jurado — os mesmos editados pelo admin. */
+/** Critérios da votação, sem filtrar o perfil do jurado. */
 export function useJuryCriteria() {
   return useVotingSession().criteria
 }

@@ -50,6 +50,11 @@ export async function upsertJuryParticipant(
     .maybeSingle()
 
   if (existing.data) {
+    const { error } = await supabase
+      .from('jury_participants')
+      .update({ evaluator_profile: payload.profile })
+      .eq('id', existing.data.id)
+    if (error) throw error
     return {
       id: existing.data.id,
       fullName: existing.data.full_name,
@@ -58,7 +63,7 @@ export async function upsertJuryParticipant(
 
   const { data, error } = await supabase
     .from('jury_participants')
-    .insert({ voting_id: votingId, full_name: fullName })
+    .insert({ voting_id: votingId, full_name: fullName, evaluator_profile: payload.profile })
     .select('id, full_name')
     .single()
 
@@ -72,6 +77,7 @@ export async function submitEvaluation(payload: SubmitEvaluationPayload): Promis
   const participant = await upsertJuryParticipant({
     votingId: payload.votingId,
     fullName: payload.participant.name,
+    profile: payload.participant.profile,
   })
 
   const scoreEntries = Object.entries(payload.scores).filter(

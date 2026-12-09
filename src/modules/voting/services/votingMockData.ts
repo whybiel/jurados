@@ -68,10 +68,11 @@ export const groupsMock: Group[] = groupsWithoutColor.map((group, index) => ({
 }))
 
 export const criteriaMock: Criterion[] = [
-  { id: 'criatividade', name: 'Criatividade', description: 'Originalidade e inovação da proposta.', weight: 25 },
-  { id: 'tecnica', name: 'Técnica', description: 'Domínio e execução da apresentação.', weight: 25 },
-  { id: 'apresentacao', name: 'Apresentação', description: 'Clareza, expressão e presença de palco.', weight: 25 },
-  { id: 'impacto', name: 'Impacto', description: 'Capacidade de envolver e surpreender.', weight: 25 },
+  { id: 'criatividade', name: 'Criatividade', description: 'Originalidade e inovação da proposta.', weight: 30, evaluatorProfile: 'banca' },
+  { id: 'tecnica', name: 'Técnica', description: 'Domínio e execução da apresentação.', weight: 25, evaluatorProfile: 'banca' },
+  { id: 'apresentacao', name: 'Apresentação', description: 'Clareza, expressão e presença de palco.', weight: 20, evaluatorProfile: 'mentores' },
+  { id: 'equipe', name: 'Trabalho em equipe', description: 'Colaboração na construção da solução.', weight: 15, evaluatorProfile: 'mentores' },
+  { id: 'impacto', name: 'Impacto', description: 'Capacidade de envolver e surpreender.', weight: 10, evaluatorProfile: 'gestores' },
 ]
 
 export const scoringRuleMock: ScoringRule = {

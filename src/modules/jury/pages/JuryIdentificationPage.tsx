@@ -7,6 +7,7 @@ import { Card } from '../../../global/components/Card'
 import { StatusChip } from '../../../global/components/StatusChip'
 import { FEATURED_VOTING_ID } from '../../../global/constants/appConstants'
 import { juryPaths } from '../../../routes/paths'
+import { EVALUATOR_PROFILES } from '../../voting/constants/evaluatorProfiles'
 import { useCriteria, useGroups, useVoting } from '../../voting/hooks/useVotingData'
 import { JuryLayout } from '../components/JuryLayout'
 import { JuryTextField } from '../components/JuryTextField'
@@ -27,12 +28,17 @@ export default function JuryIdentificationPage() {
 
   const {
     register,
+    watch,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<JuryParticipant>({
     resolver: zodResolver(identificationSchema),
-    defaultValues: participant,
+    defaultValues: {
+      name: participant.name,
+      ...(participant.name ? { profile: participant.profile } : {}),
+    },
   })
+  const selectedProfile = watch('profile')
 
   const handleSubmitIdentification = handleSubmit(async (formData) => {
     setSubmitError(null)
@@ -82,6 +88,38 @@ export default function JuryIdentificationPage() {
             errorMessage={errors.name?.message}
             {...register('name')}
           />
+
+          <fieldset className="flex flex-col gap-2">
+            <legend className="pb-2 text-fs12 font-semibold text-ink">Qual é o seu perfil? *</legend>
+            {EVALUATOR_PROFILES.map((profile) => {
+              const criterionNames = criteria
+                .filter((criterion) => criterion.evaluatorProfile === profile.id)
+                .map((criterion) => criterion.name)
+              const isSelected = selectedProfile === profile.id
+
+              return (
+                <label
+                  key={profile.id}
+                  className={`flex cursor-pointer flex-col gap-1 rounded-control border px-4 py-3 ${
+                    isSelected ? 'border-brand bg-brand/5' : 'border-line bg-white'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <input type="radio" value={profile.id} className="accent-brand" {...register('profile')} />
+                    <span className="text-fs14 font-semibold text-ink">{profile.label}</span>
+                  </span>
+                  <span className="pl-6 text-fs12 text-muted">
+                    {criterionNames.length > 0 ? criterionNames.join(' · ') : 'Nenhum critério neste perfil'}
+                  </span>
+                </label>
+              )
+            })}
+            {errors.profile?.message ? (
+              <p role="alert" className="text-fs12 text-brand-dark">
+                {errors.profile.message}
+              </p>
+            ) : null}
+          </fieldset>
         </form>
 
         {submitError ? (
@@ -91,7 +129,7 @@ export default function JuryIdentificationPage() {
         ) : null}
 
         <p className="whitespace-pre-line text-fs11 text-muted">
-          {'Basta informar como você se apresenta.\nSem e-mail. Sem senha. Sem complicação.'}
+          {'Informe seu nome e o perfil com o qual vai avaliar.\nSem e-mail. Sem senha. Sem complicação.'}
         </p>
       </div>
     </JuryLayout>

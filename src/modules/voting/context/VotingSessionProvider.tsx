@@ -95,6 +95,7 @@ function VotingSessionProviderContent({
                 name: data.name ?? criterion.name,
                 description: data.description ?? criterion.description,
                 weight: data.weight ?? criterion.weight,
+                evaluatorProfile: data.evaluatorProfile ?? criterion.evaluatorProfile,
               }
             : criterion,
         ),

@@ -4,6 +4,7 @@ export const criterionFormSchema = z.object({
   name: z.string().trim().min(1, 'Campo obrigatório'),
   description: z.string().trim().min(1, 'Campo obrigatório'),
   weight: z.coerce.number().min(0, 'Mínimo 0').max(100, 'Máximo 100'),
+  evaluatorProfile: z.enum(['banca', 'mentores', 'gestores']).optional(),
 })
 
 export type CriterionFormData = z.infer<typeof criterionFormSchema>

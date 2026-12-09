@@ -129,27 +129,22 @@ export async function loadVotingResults(votingId?: string): Promise<VotingResult
     const participantList = participants ?? []
     const criteria = await fetchCriteria(voting.slug)
 
-    const weightByCriterion = Object.fromEntries(criteria.map((c) => [c.id, c.weight]))
-    const scoresByEvaluation = new Map<string, { criterion_id: string; score: number }[]>()
-    for (const score of scoreList) {
-      const list = scoresByEvaluation.get(score.evaluation_id) ?? []
-      list.push(score)
-      scoresByEvaluation.set(score.evaluation_id, list)
-    }
+    const totalWeight = criteria.reduce((sum, criterion) => sum + criterion.weight, 0)
 
     const ranking = groups.map((group) => {
-      const groupEvals = evaluationList.filter((item) => item.group_id === group.id)
-      const averages = groupEvals.map((evaluation) => {
-        const evalScores = scoresByEvaluation.get(evaluation.id) ?? []
-        const totalWeight = evalScores.reduce((sum, item) => sum + (weightByCriterion[item.criterion_id] ?? 0), 0)
-        if (totalWeight <= 0) return 0
-        return evalScores.reduce((sum, item) => {
-          const weight = weightByCriterion[item.criterion_id] ?? 0
-          return sum + Number(item.score) * weight
-        }, 0) / totalWeight
-      })
-      const averageScore =
-        averages.length === 0 ? 0 : averages.reduce((sum, value) => sum + value, 0) / averages.length
+      const groupEvaluationIds = new Set(
+        evaluationList.filter((item) => item.group_id === group.id).map((item) => item.id),
+      )
+      const weightedScore = criteria.reduce((sum, criterion) => {
+        const criterionScores = scoreList.filter(
+          (score) => score.criterion_id === criterion.id && groupEvaluationIds.has(score.evaluation_id),
+        )
+        if (criterionScores.length === 0) return sum
+        const mean =
+          criterionScores.reduce((scoreSum, score) => scoreSum + Number(score.score), 0) / criterionScores.length
+        return sum + mean * criterion.weight
+      }, 0)
+      const averageScore = totalWeight <= 0 ? 0 : weightedScore / totalWeight
 
       return {
         groupId: group.id,
@@ -341,6 +336,7 @@ export async function createCriterion(votingId: string, data?: Partial<Criterion
       name: data?.name?.trim() || 'Novo critério',
       description: data?.description?.trim() || 'Descreva o que será avaliado.',
       weight: data?.weight ?? 0,
+      evaluator_profile: data?.evaluatorProfile ?? 'banca',
     })
     .select('*')
     .single()
@@ -361,6 +357,7 @@ export async function updateCriterion(
   if (data.name !== undefined) patch.name = data.name
   if (data.description !== undefined) patch.description = data.description
   if (data.weight !== undefined) patch.weight = data.weight
+  if (data.evaluatorProfile !== undefined) patch.evaluator_profile = data.evaluatorProfile
 
   const { data: row, error } = await supabase
     .from('criteria')

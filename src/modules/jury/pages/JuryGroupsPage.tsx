@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom'
 import { FEATURED_VOTING_ID } from '../../../global/constants/appConstants'
 import { juryPaths } from '../../../routes/paths'
+import { evaluatorProfileLabel } from '../../voting/constants/evaluatorProfiles'
 import { useGroups } from '../../voting/hooks/useVotingData'
 import { JuryGroupItem } from '../components/JuryGroupItem'
 import { JuryLayout } from '../components/JuryLayout'
@@ -19,7 +20,9 @@ export default function JuryGroupsPage() {
       <div className="flex flex-col gap-5">
         <section className="flex flex-col gap-[9px]">
           <h1 className="text-fs24 font-bold text-ink">{`Olá, ${firstName}!`}</h1>
-          <p className="text-fs14 text-muted">Escolha um grupo para avaliar.</p>
+          <p className="text-fs14 text-muted">
+            {`Perfil ${evaluatorProfileLabel(participant.profile)}. Escolha um grupo para avaliar.`}
+          </p>
           <p className="text-fs12 text-muted">
             <span className="font-semibold text-brand">{submittedGroupIds.length}</span>
             {` de ${groups.length} grupos avaliados`}
