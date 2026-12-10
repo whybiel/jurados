@@ -1,37 +1,42 @@
 import clsx from 'clsx'
 import { Card } from '../../../global/components/Card'
-import { calculatePercentage } from '../../../global/utils/calculatePercentage'
+import { evaluatorProfileLabel } from '../../voting/constants/evaluatorProfiles'
 import type { VotingResults } from '../../voting/types/voting'
 
 export function JuryParticipationCard({ results }: { results: VotingResults }) {
-  const participationPercentage = calculatePercentage(results.finishedJuryCount, results.totalJuryCount)
-  const inProgressCount = results.totalJuryCount - results.finishedJuryCount
-
   return (
     <Card className="flex flex-col gap-[18px] p-6">
-      <h2 className="text-fs16 font-semibold text-ink">Participação dos jurados</h2>
-      <p className="text-fs38 font-semibold text-ink">{participationPercentage}%</p>
+      <h2 className="text-fs16 font-semibold text-ink">Participação</h2>
       <p className="text-fs12 text-muted">
-        {results.finishedJuryCount} finalizaram · {inProgressCount} em avaliação
+        {results.finishedJuryCount} finalizaram · {results.totalJuryCount - results.finishedJuryCount} em aberto
       </p>
 
-      <ul className="flex flex-col gap-[18px]">
-        {results.juryProgress.map(({ name, isCompleted }) => (
-          <li key={name} className="flex items-center justify-between text-fs12">
-            <span className="text-ink">{name}</span>
-            <span className={clsx('text-fs10', isCompleted ? 'text-success' : 'text-brand-dark')}>
-              {isCompleted ? 'Concluída' : 'Em avaliação'}
-            </span>
+      <ul className="flex flex-col gap-3">
+        {results.juryProgress.map((person) => (
+          <li key={`${person.profile}-${person.participantId}-${person.name}`} className="flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-3 text-fs12">
+              <span className="text-ink">{person.name}</span>
+              <span className={clsx('text-fs10', person.isCompleted ? 'text-success' : 'text-brand-dark')}>
+                {statusLabel(person)}
+              </span>
+            </div>
+            <p className="text-fs11 text-muted">{evaluatorProfileLabel(person.profile)}</p>
           </li>
         ))}
       </ul>
 
-      <p className="text-fs11 text-muted">+ {results.hiddenJuryCount} outros jurados</p>
-
       <div className="flex flex-col gap-[6px] border-t border-line pt-[9px]">
-        <p className="text-fs12 font-semibold text-ink">A votação continua aberta</p>
+        <p className="text-fs12 font-semibold text-ink">
+          {results.isProvisional ? 'Resultado provisório' : 'Resultado final'}
+        </p>
         <p className="text-fs11 text-muted">{results.closingNotice}</p>
       </div>
     </Card>
   )
+}
+
+function statusLabel(person: VotingResults['juryProgress'][number]): string {
+  if (!person.hasEntered) return 'Ainda não entrou'
+  if (person.profile === 'gestores') return person.isCompleted ? 'Concluiu' : 'Em avaliação'
+  return `avaliou ${person.evaluatedGroupCount} de ${person.activeGroupCount} grupos`
 }

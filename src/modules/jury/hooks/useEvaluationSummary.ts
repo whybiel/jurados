@@ -1,11 +1,12 @@
 import { useMemo } from 'react'
 import { useGroups } from '../../voting/hooks/useVotingData'
-import { useProfileCriteria } from './useProfileCriteria'
+import { criterionDraftScore, isCriterionDraftComplete } from '../services/juryHelpers'
 import { useJury } from '../context/JuryContext'
+import { useProfileCriteria } from './useProfileCriteria'
 
-/** Reúne o grupo em avaliação, os critérios e a média ponderada das notas do jurado. */
+/** Reúne o grupo em avaliação, os pontos e a média das notas do jurado. */
 export function useEvaluationSummary() {
-  const { selectedGroupId, scores } = useJury()
+  const { selectedGroupId, drafts } = useJury()
   const groups = useGroups()
   const criteria = useProfileCriteria()
 
@@ -21,9 +22,13 @@ export function useEvaluationSummary() {
         color: '#FF0078',
         isActive: true,
       }
-    const scoredCount = criteria.filter((criterion) => scores[criterion.id] != null).length
-    const totalWeight = criteria.reduce((sum, criterion) => sum + criterion.weight, 0)
-    const weightedSum = criteria.reduce((sum, criterion) => sum + (scores[criterion.id] ?? 0) * criterion.weight, 0)
+    const applicable = criteria.filter((criterion) => !drafts[criterion.id]?.abstained)
+    const scoredCount = criteria.filter((criterion) => isCriterionDraftComplete(criterion, drafts[criterion.id])).length
+    const totalWeight = applicable.reduce((sum, criterion) => sum + criterion.weight, 0)
+    const weightedSum = applicable.reduce((sum, criterion) => {
+      const score = criterionDraftScore(criterion, drafts[criterion.id]) ?? 0
+      return sum + score * criterion.weight
+    }, 0)
 
     return {
       selectedGroup,
@@ -32,5 +37,5 @@ export function useEvaluationSummary() {
       isComplete: scoredCount === criteria.length && criteria.length > 0,
       averageScore: totalWeight === 0 ? 0 : weightedSum / totalWeight,
     }
-  }, [groups, criteria, scores, selectedGroupId])
+  }, [groups, criteria, drafts, selectedGroupId])
 }

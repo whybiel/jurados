@@ -9,6 +9,7 @@ import {
   votingSchema,
 } from '../schemas/votingSchemas'
 import type { Criterion, Group, ScoringRule, Voting, VotingResults } from '../types/voting'
+import type { EvaluatorProfileId } from '../constants/evaluatorProfiles'
 import { formatEventDateTime, votingStatusForWindow } from '../utils/eventWindow'
 import {
   criteriaMock,
@@ -111,6 +112,9 @@ export async function createVoting(name: string): Promise<Voting> {
     startsAt: '',
     endsAt: '',
     accessMode: 'Jurados com o link de acesso',
+    shortCode: '',
+    bancaMinRaters: 3,
+    copilotMinRaters: 2,
   }
   votingsState = [voting, ...votingsState]
   return votingSchema.parse(voting)
@@ -182,10 +186,12 @@ export async function createCriterion(votingId: string, data?: Partial<Criterion
   void votingId
   const criterion: Criterion = {
     id: `criterio-${Date.now()}`,
-    name: data?.name?.trim() || 'Novo critério',
+    name: data?.name?.trim() || 'Novo ponto avaliado',
     description: data?.description?.trim() || 'Descreva o que será avaliado.',
     weight: data?.weight ?? 0,
     evaluatorProfile: data?.evaluatorProfile ?? 'banca',
+    inputKind: 'score',
+    questions: [],
   }
   criteriaState = [...criteriaState, criterion]
   return criterionSchema.parse(criterion)
@@ -216,4 +222,66 @@ export async function updateCriterion(
 export async function deleteCriterion(votingId: string, criterionId: string): Promise<void> {
   void votingId
   criteriaState = criteriaState.filter((criterion) => criterion.id !== criterionId)
+}
+
+export async function updateVotingEventRules(
+  votingId: string,
+  rules: { shortCode: string; bancaMinRaters: number; copilotMinRaters: number },
+): Promise<void> {
+  votingsState = votingsState.map((voting) =>
+    voting.id === votingId
+      ? {
+          ...voting,
+          shortCode: rules.shortCode,
+          bancaMinRaters: rules.bancaMinRaters,
+          copilotMinRaters: rules.copilotMinRaters,
+        }
+      : voting,
+  )
+  invalidateCachedPromises('mock:')
+}
+
+export async function fetchVotingByShortCode(shortCode: string): Promise<Voting | null> {
+  const voting = votingsState.find((item) => item.shortCode === shortCode && item.status !== 'draft')
+  return voting ? votingSchema.parse(voting) : null
+}
+
+export async function fetchExpectedJurors(votingId: string): Promise<
+  { id: string; fullName: string; nameKey: string; profile: EvaluatorProfileId }[]
+> {
+  void votingId
+  return []
+}
+
+export async function addExpectedJuror(
+  votingId: string,
+  fullName: string,
+  profile: EvaluatorProfileId,
+): Promise<void> {
+  void votingId
+  void fullName
+  void profile
+}
+
+export async function removeExpectedJuror(votingId: string, jurorId: string): Promise<void> {
+  void votingId
+  void jurorId
+}
+
+export async function mergeJuryParticipants(keepId: string, dropId: string): Promise<void> {
+  void keepId
+  void dropId
+}
+
+export async function resetJuryParticipant(participantId: string): Promise<void> {
+  void participantId
+}
+
+export async function deleteJuryParticipant(participantId: string): Promise<void> {
+  void participantId
+}
+
+export async function unlockJuryEvaluation(participantId: string, groupId: string): Promise<void> {
+  void participantId
+  void groupId
 }

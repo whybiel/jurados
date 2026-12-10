@@ -15,4 +15,5 @@ export const juryPaths = {
   evaluate: (votingSlug: string) => `/jurado/${votingSlug}/avaliar`,
   review: (votingSlug: string) => `/jurado/${votingSlug}/revisao`,
   confirmation: (votingSlug: string) => `/jurado/${votingSlug}/confirmacao`,
+  doubts: (votingSlug: string) => `/jurado/${votingSlug}/duvidas`,
 } as const

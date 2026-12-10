@@ -28,6 +28,7 @@ function RankingRow({
       <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
       <div className="flex min-w-0 flex-1 flex-col gap-[6px]">
         <p className="text-fs13 font-medium text-ink">{item.name}</p>
+        <p className="text-fs11 text-muted">{`consultas recebidas: ${item.consultationCount}`}</p>
         <div className="h-1 w-full rounded-pill bg-track">
           <div
             className="h-full rounded-pill"
@@ -40,14 +41,34 @@ function RankingRow({
   )
 }
 
-export function RankingCard({ ranking }: { ranking: GroupRanking[] }) {
+export function RankingCard({
+  ranking,
+  isProvisional,
+  minimumsRelaxed,
+  bancaMinRaters,
+  copilotMinRaters,
+}: {
+  ranking: GroupRanking[]
+  isProvisional: boolean
+  minimumsRelaxed: boolean
+  bancaMinRaters: number
+  copilotMinRaters: number
+}) {
   const groups = useGroups()
   const colorByGroupId = Object.fromEntries(groups.map((group) => [group.id, group.color]))
 
   return (
     <Card className="p-6">
-      <h2 className="text-fs17 font-semibold text-ink">Classificação geral</h2>
-      <p className="text-fs11 text-muted">Nota final com o peso de todos os perfis · escala de 1 a 10</p>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-fs17 font-semibold text-ink">Classificação geral</h2>
+        {isProvisional ? <span className="text-fs11 font-semibold text-brand-dark">Provisório</span> : null}
+      </div>
+      <p className="text-fs11 text-muted">Pontuação final de 1 a 10, com a importância de cada ponto avaliado</p>
+      {minimumsRelaxed ? (
+        <p className="mt-2 text-fs11 text-brand-dark">
+          {`O mínimo foi reduzido: banca ${bancaMinRaters}, Uso do Copilot ${copilotMinRaters}.`}
+        </p>
+      ) : null}
 
       <ol>
         {ranking.map((item, index) => (

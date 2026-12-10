@@ -25,7 +25,7 @@ export default function VotingCriteriaPage() {
 
   const handleSaveAndShare = () => {
     if (hasInvalidFields) {
-      setFeedback('Preencha nome e descrição de todos os critérios.')
+      setFeedback('Preencha nome e descrição de todos os pontos avaliados.')
       return
     }
     if (totalWeight !== 100) {
@@ -40,7 +40,7 @@ export default function VotingCriteriaPage() {
     <>
       <SectionIntro
         title="Uma avaliação justa começa aqui"
-        description="Defina os critérios e os pesos que os jurados vão usar."
+        description="Defina os pontos avaliados e a importância de cada um na pontuação final."
       />
 
       <div className="grid grid-cols-[minmax(0,704fr)_minmax(0,416fr)] items-start gap-6">

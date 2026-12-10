@@ -12,6 +12,7 @@ export type {
   CriterionRow,
   Database,
   EvaluationRow,
+  EvaluationScoreItemRow,
   EvaluationScoreRow,
   GroupRow,
   JuryParticipantRow,

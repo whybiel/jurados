@@ -13,7 +13,7 @@ import { useEvaluationSummary } from '../hooks/useEvaluationSummary'
 export default function JuryReviewPage() {
   const navigate = useNavigate()
   const { votingSlug = FEATURED_VOTING_ID } = useParams()
-  const { scores, submitCurrentEvaluation } = useJury()
+  const { drafts, submitCurrentEvaluation } = useJury()
   const { selectedGroup, criteria, averageScore, isComplete } = useEvaluationSummary()
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -57,13 +57,13 @@ export default function JuryReviewPage() {
           <ReviewSummaryCard
             groupName={selectedGroup.name}
             criteria={criteria}
-            scores={scores}
+            drafts={drafts}
             averageScore={averageScore}
           />
 
           <section className="flex flex-col gap-2 rounded-card bg-brand-soft px-4 py-[14px]">
             <h2 className="text-fs12 font-semibold text-brand-dark">Confira com atenção</h2>
-            <p className="text-fs12 text-muted">Depois do envio, você não poderá editar esta avaliação.</p>
+            <p className="text-fs12 text-muted">Depois do envio, só o admin pode liberar uma correção.</p>
           </section>
         </div>
       </JuryLayout>

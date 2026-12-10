@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom'
 import { useVoting } from '../../voting/hooks/useVotingData'
+import { ExpectedJurorsCard } from '../components/ExpectedJurorsCard'
 import { QrCodeCard } from '../components/QrCodeCard'
 import { ShareLinkCard } from '../components/ShareLinkCard'
 
@@ -16,6 +17,8 @@ export default function VotingSharePage() {
         <ShareLinkCard voting={voting} />
         <QrCodeCard voting={voting} />
       </div>
+
+      <ExpectedJurorsCard votingId={votingId} />
     </>
   )
 }

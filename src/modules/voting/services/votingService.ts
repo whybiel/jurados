@@ -87,3 +87,48 @@ export function updateCriterion(
 export function deleteCriterion(votingId: string, criterionId: string): Promise<void> {
   return impl().deleteCriterion(votingId, criterionId)
 }
+
+export function updateVotingEventRules(
+  votingId: string,
+  rules: { shortCode: string; bancaMinRaters: number; copilotMinRaters: number },
+): Promise<void> {
+  return impl().updateVotingEventRules(votingId, rules)
+}
+
+export function fetchVotingByShortCode(shortCode: string): Promise<Voting | null> {
+  return impl().fetchVotingByShortCode(shortCode)
+}
+
+export function fetchExpectedJurors(
+  votingId: string,
+): ReturnType<typeof mock.fetchExpectedJurors> {
+  return impl().fetchExpectedJurors(votingId)
+}
+
+export function addExpectedJuror(
+  votingId: string,
+  fullName: string,
+  profile: Parameters<typeof mock.addExpectedJuror>[2],
+): Promise<void> {
+  return impl().addExpectedJuror(votingId, fullName, profile)
+}
+
+export function removeExpectedJuror(votingId: string, jurorId: string): Promise<void> {
+  return impl().removeExpectedJuror(votingId, jurorId)
+}
+
+export function mergeJuryParticipants(keepId: string, dropId: string): Promise<void> {
+  return impl().mergeJuryParticipants(keepId, dropId)
+}
+
+export function resetJuryParticipant(participantId: string): Promise<void> {
+  return impl().resetJuryParticipant(participantId)
+}
+
+export function deleteJuryParticipant(participantId: string): Promise<void> {
+  return impl().deleteJuryParticipant(participantId)
+}
+
+export function unlockJuryEvaluation(participantId: string, groupId: string): Promise<void> {
+  return impl().unlockJuryEvaluation(participantId, groupId)
+}

@@ -1,15 +1,20 @@
 import { createContext, useContext } from 'react'
-import type { JuryParticipant, ScoresByCriterion } from '../types/jury'
+import type { DraftByCriterion, JuryParticipant } from '../types/jury'
 
 export interface JuryContextValue {
   votingId: string
   participant: JuryParticipant
   selectedGroupId: string
   submittedGroupIds: string[]
-  scores: ScoresByCriterion
+  unlockedGroupIds: string[]
+  drafts: DraftByCriterion
   updateParticipant: (participant: JuryParticipant) => Promise<void>
-  selectGroup: (groupId: string) => void
+  selectGroup: (groupId: string) => Promise<void>
   selectScore: (criterionId: string, score: number) => void
+  setAbstained: (criterionId: string, abstained: boolean) => void
+  setPromptText: (criterionId: string, promptText: string) => void
+  setJustification: (criterionId: string, justification: string) => void
+  setItemScore: (criterionId: string, itemKey: string, score: number) => void
   submitCurrentEvaluation: () => Promise<void>
 }
 

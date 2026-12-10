@@ -11,15 +11,25 @@ import { TextField } from '../../../global/components/TextField'
 import { adminPaths } from '../../../routes/paths'
 import { ACCESS_MODE_OPTIONS } from '../../voting/constants/scoringOptions'
 import { useVotingSession } from '../../voting/context/VotingSessionContext'
-import { updateVotingSchedule } from '../../voting/services/votingService'
+import { updateVotingEventRules, updateVotingSchedule } from '../../voting/services/votingService'
 import type { Voting } from '../../voting/types/voting'
 import { fromDateTimeLocalValue, toDateTimeLocalValue } from '../../voting/utils/eventWindow'
+import { votingEventRulesSchema, type VotingEventRulesFormData } from '../schemas/votingEventRulesSchema'
 import { votingScheduleSchema, type VotingScheduleFormData } from '../schemas/votingScheduleSchema'
 
 export function VotingInfoCard({ voting }: { voting: Voting }) {
   const navigate = useNavigate()
   const { accessMode, setAccessMode, setVotingName } = useVotingSession()
   const [saveError, setSaveError] = useState<string | null>(null)
+
+  const rulesForm = useForm<VotingEventRulesFormData>({
+    resolver: zodResolver(votingEventRulesSchema),
+    defaultValues: {
+      shortCode: voting.shortCode,
+      bancaMinRaters: voting.bancaMinRaters,
+      copilotMinRaters: voting.copilotMinRaters,
+    },
+  })
 
   const {
     register,
@@ -129,6 +139,49 @@ export function VotingInfoCard({ voting }: { voting: Voting }) {
             {'Salvar e continuar  →'}
           </Button>
         </div>
+      </form>
+
+      <form
+        className="flex flex-col gap-4 border-t border-line pt-4"
+        onSubmit={rulesForm.handleSubmit(async (values) => {
+          setSaveError(null)
+          try {
+            await updateVotingEventRules(voting.id, values)
+          } catch (error) {
+            setSaveError(error instanceof Error ? error.message : 'Não foi possível salvar o acesso.')
+          }
+        })}
+      >
+        <h3 className="text-fs16 font-semibold text-ink">Acesso curto e mínimos</h3>
+        <TextField
+          label="Código curto"
+          autoComplete="off"
+          hint="Ex.: promptathon. O endereço fica jurados.vercel.app/promptathon."
+          errorMessage={rulesForm.formState.errors.shortCode?.message}
+          {...rulesForm.register('shortCode')}
+        />
+        <div className="flex gap-4">
+          <TextField
+            label="Mínimo da banca"
+            type="number"
+            min={1}
+            errorMessage={rulesForm.formState.errors.bancaMinRaters?.message}
+            {...rulesForm.register('bancaMinRaters', { valueAsNumber: true })}
+          />
+          <TextField
+            label="Mínimo do Copilot"
+            type="number"
+            min={1}
+            errorMessage={rulesForm.formState.errors.copilotMinRaters?.message}
+            {...rulesForm.register('copilotMinRaters', { valueAsNumber: true })}
+          />
+        </div>
+        <p className="text-fs11 text-muted">
+          A banca só entra na pontuação de quem avaliou todos os grupos. Abaixo do mínimo, o resultado fica provisório.
+        </p>
+        <Button type="submit" variant="secondary" isLoading={rulesForm.formState.isSubmitting}>
+          Salvar acesso e mínimos
+        </Button>
       </form>
     </Card>
   )

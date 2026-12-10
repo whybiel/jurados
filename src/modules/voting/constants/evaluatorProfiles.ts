@@ -1,7 +1,7 @@
 export const EVALUATOR_PROFILES = [
-  { id: 'banca', label: 'Banca' },
-  { id: 'mentores', label: 'Mentores (Dadoteca)' },
-  { id: 'gestores', label: 'Gestores' },
+  { id: 'banca', label: 'Banca', path: 'banca' },
+  { id: 'mentores', label: 'Mentores', path: 'mentores' },
+  { id: 'gestores', label: 'Banca de Dúvidas', path: 'duvidas' },
 ] as const
 
 export type EvaluatorProfileId = (typeof EVALUATOR_PROFILES)[number]['id']

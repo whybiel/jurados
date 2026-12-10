@@ -1,6 +1,12 @@
 import { isEvaluatorProfileId } from '../../modules/voting/constants/evaluatorProfiles'
-import type { Criterion, Group, ScoringRule, Voting, VotingResults } from '../../modules/voting/types/voting'
-import type { CriterionRow, GroupRow, VotingRow } from './types'
+import type { Criterion, Group, InputKind, ScoringRule, Voting, VotingResults } from '../../modules/voting/types/voting'
+import type { CriterionQuestionRow, CriterionRow, GroupRow, VotingRow } from './types'
+
+const INPUT_KINDS = new Set<InputKind>(['score', 'rubric', 'attendance', 'questions'])
+
+function mapInputKind(value: string | null | undefined): InputKind {
+  return value && INPUT_KINDS.has(value as InputKind) ? (value as InputKind) : 'score'
+}
 
 function formatDateTimeLabel(value: string | null): string {
   if (!value) return ''
@@ -38,6 +44,9 @@ export function mapVotingRow(
     startsAt: formatDateTimeLabel(row.starts_at),
     endsAt: formatDateTimeLabel(row.ends_at),
     accessMode: row.access_mode,
+    shortCode: row.short_code ?? '',
+    bancaMinRaters: row.banca_min_raters ?? 3,
+    copilotMinRaters: row.copilot_min_raters ?? 2,
   }
 }
 
@@ -53,13 +62,26 @@ export function mapGroupRow(row: GroupRow): Group {
   }
 }
 
-export function mapCriterionRow(row: CriterionRow): Criterion {
+export function mapCriterionRow(
+  row: CriterionRow & { criterion_questions?: CriterionQuestionRow[] | null },
+): Criterion {
+  const questions = [...(row.criterion_questions ?? [])]
+    .sort((left, right) => left.position - right.position)
+    .map((question) => ({
+      id: question.id,
+      prompt: question.prompt,
+      weight: Number(question.weight),
+      position: question.position,
+    }))
+
   return {
     id: row.id,
     name: row.name,
     description: row.description,
     weight: Number(row.weight),
     evaluatorProfile: isEvaluatorProfileId(row.evaluator_profile) ? row.evaluator_profile : 'banca',
+    inputKind: mapInputKind(row.input_kind),
+    questions,
   }
 }
 
@@ -90,5 +112,12 @@ export function emptyVotingResults(groupCount = 0): VotingResults {
     juryProgress: [],
     hiddenJuryCount: 0,
     closingNotice: '',
+    isProvisional: true,
+    baseBancaCount: 0,
+    baseMentorCount: 0,
+    baseManagerCount: 0,
+    bancaMinRaters: 3,
+    copilotMinRaters: 2,
+    minimumsRelaxed: false,
   }
 }

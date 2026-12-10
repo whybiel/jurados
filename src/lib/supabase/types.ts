@@ -32,6 +32,9 @@ export interface VotingRow {
   score_calculation: string
   starts_at: string | null
   ends_at: string | null
+  short_code: string | null
+  banca_min_raters: number
+  copilot_min_raters: number
   created_at: string
   updated_at: string
 }
@@ -57,6 +60,27 @@ export interface CriterionRow {
   description: string
   weight: number
   evaluator_profile: 'banca' | 'mentores' | 'gestores'
+  input_kind: 'score' | 'rubric' | 'attendance' | 'questions'
+  created_at: string
+  updated_at: string
+}
+
+export interface CriterionQuestionRow {
+  id: string
+  criterion_id: string
+  position: number
+  prompt: string
+  weight: number
+  created_at: string
+  updated_at: string
+}
+
+export interface ExpectedJurorRow {
+  id: string
+  voting_id: string
+  full_name: string
+  name_key: string
+  evaluator_profile: 'banca' | 'mentores' | 'gestores'
   created_at: string
   updated_at: string
 }
@@ -65,7 +89,11 @@ export interface JuryParticipantRow {
   id: string
   voting_id: string
   full_name: string
+  name_key: string
   evaluator_profile: 'banca' | 'mentores' | 'gestores'
+  project_name: string | null
+  concluded_at: string | null
+  expected_juror_id: string | null
   created_at: string
   updated_at: string
 }
@@ -76,6 +104,7 @@ export interface EvaluationRow {
   group_id: string
   jury_participant_id: string
   submitted_at: string
+  is_locked: boolean
   created_at: string
   updated_at: string
 }
@@ -84,7 +113,21 @@ export interface EvaluationScoreRow {
   id: string
   evaluation_id: string
   criterion_id: string
+  score: number | null
+  abstained: boolean
+  prompt_text: string
+  justification: string
+  origin: 'manual'
+  created_at: string
+}
+
+export interface EvaluationScoreItemRow {
+  id: string
+  evaluation_score_id: string
+  item_key: string
+  label: string
   score: number
+  weight: number
   created_at: string
 }
 

@@ -2,6 +2,7 @@ import { useParams } from 'react-router-dom'
 import { SectionIntro } from '../../../global/components/SectionIntro'
 import { useLiveVotingResults } from '../../voting/hooks/useLiveVotingResults'
 import { JuryParticipationCard } from '../components/JuryParticipationCard'
+import { ParticipantAdminCard } from '../components/ParticipantAdminCard'
 import { RankingCard } from '../components/RankingCard'
 import { ResetVotingCard } from '../components/ResetVotingCard'
 import { ResultMetricCard } from '../components/ResultMetricCard'
@@ -17,7 +18,9 @@ export default function VotingResultsPage() {
           title="Cada avaliação conta."
           description="Acompanhe a classificação e o andamento da participação."
         />
-        <p className="whitespace-pre text-fs12 font-medium text-success">{'●  Resultado parcial'}</p>
+        <p className={results.isProvisional ? 'text-fs12 font-medium text-brand-dark' : 'text-fs12 font-medium text-success'}>
+          {results.isProvisional ? '●  Resultado provisório' : '●  Resultado final'}
+        </p>
       </div>
 
       <section aria-label="Indicadores de resultados" className="grid grid-cols-3 gap-4">
@@ -30,9 +33,17 @@ export default function VotingResultsPage() {
       </section>
 
       <div className="grid grid-cols-[minmax(0,704fr)_minmax(0,416fr)] items-start gap-6">
-        <RankingCard ranking={results.ranking} />
+        <RankingCard
+          ranking={results.ranking}
+          isProvisional={results.isProvisional}
+          minimumsRelaxed={results.minimumsRelaxed}
+          bancaMinRaters={results.bancaMinRaters}
+          copilotMinRaters={results.copilotMinRaters}
+        />
         <JuryParticipationCard results={results} />
       </div>
+
+      <ParticipantAdminCard progress={results.juryProgress} onChanged={refresh} />
 
       <ResetVotingCard votingId={votingId} onReset={refresh} />
     </>

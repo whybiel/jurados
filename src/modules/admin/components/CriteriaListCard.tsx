@@ -26,11 +26,11 @@ export function CriteriaListCard({
     <Card className="p-6">
       <div className="flex items-center justify-between pb-[14px]">
         <div className="flex gap-10 text-fs10 font-semibold text-muted">
-          <span>CRITÉRIO</span>
-          <span className="ml-auto">PESO</span>
+          <span>PONTO AVALIADO</span>
+          <span className="ml-auto">IMPORTÂNCIA</span>
         </div>
         <Button type="button" variant="secondary" size="sm" onClick={onAddCriterion}>
-          + Critério
+          + Ponto
         </Button>
       </div>
 
@@ -43,19 +43,19 @@ export function CriteriaListCard({
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <input
-                  aria-label="Nome do critério"
+                  aria-label="Nome do ponto avaliado"
                   value={criterion.name}
                   onChange={(event) => onChangeCriterion(criterion.id, { name: event.target.value })}
                   className="w-full rounded-field border border-line-strong bg-white px-3 py-2 text-fs14 font-semibold text-ink outline-none transition-colors hover:border-muted focus:border-brand"
                 />
                 <input
-                  aria-label="Descrição do critério"
+                  aria-label="Descrição do ponto avaliado"
                   value={criterion.description}
                   onChange={(event) => onChangeCriterion(criterion.id, { description: event.target.value })}
                   className="w-full rounded-field border border-line-strong bg-white px-3 py-2 text-fs12 text-muted outline-none transition-colors hover:border-muted focus:border-brand"
                 />
                 <select
-                  aria-label={`Perfil de ${criterion.name}`}
+                  aria-label={`Papel de ${criterion.name}`}
                   value={criterion.evaluatorProfile}
                   onChange={(event) =>
                     onChangeCriterion(criterion.id, {

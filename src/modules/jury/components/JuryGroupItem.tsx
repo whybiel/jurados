@@ -5,7 +5,7 @@ import type { Group } from '../../voting/types/voting'
 
 interface JuryGroupItemProps {
   group: Group
-  isSubmitted: boolean
+  status: 'open' | 'locked' | 'correct'
   evaluationPath: string
   onSelect: (groupId: string) => void
 }
@@ -15,7 +15,7 @@ const CARD_CLASS =
 
 export const JuryGroupItem = memo(function JuryGroupItem({
   group,
-  isSubmitted,
+  status,
   evaluationPath,
   onSelect,
 }: JuryGroupItemProps) {
@@ -27,14 +27,14 @@ export const JuryGroupItem = memo(function JuryGroupItem({
         <p className="text-fs13 font-semibold text-ink">{group.name}</p>
         <p className="text-fs11 text-muted">{group.modality}</p>
       </div>
-      {isSubmitted ? (
+      {status === 'locked' ? (
         <span className="whitespace-pre text-fs11 font-medium text-success">{'✓  Enviada'}</span>
       ) : (
         <span
           className="whitespace-pre rounded-field px-2 py-2 text-fs11 font-semibold"
           style={{ backgroundColor: `${group.color}1A`, color: group.color }}
         >
-          {'Avaliar  →'}
+          {status === 'correct' ? 'Corrigir  →' : 'Avaliar  →'}
         </span>
       )}
     </>
@@ -42,7 +42,7 @@ export const JuryGroupItem = memo(function JuryGroupItem({
 
   return (
     <li>
-      {isSubmitted ? (
+      {status === 'locked' ? (
         <div className={CARD_CLASS}>{content}</div>
       ) : (
         <Link

@@ -18,6 +18,9 @@ export const votingsMock: Voting[] = [
     startsAt: '07/12/2026 · 09:00',
     endsAt: '12/12/2026 · 18:00',
     accessMode: 'Jurados com o link de acesso',
+    shortCode: 'festival',
+    bancaMinRaters: 3,
+    copilotMinRaters: 2,
   },
   {
     id: 'mostra-de-projetos',
@@ -34,6 +37,9 @@ export const votingsMock: Voting[] = [
     startsAt: '01/09/2026 · 09:00',
     endsAt: '05/09/2026 · 18:00',
     accessMode: 'Jurados com o link de acesso',
+    shortCode: '',
+    bancaMinRaters: 3,
+    copilotMinRaters: 2,
   },
   {
     id: 'premio-destaque-da-equipe',
@@ -50,6 +56,9 @@ export const votingsMock: Voting[] = [
     startsAt: '',
     endsAt: '',
     accessMode: 'Jurados com o link de acesso',
+    shortCode: '',
+    bancaMinRaters: 3,
+    copilotMinRaters: 2,
   },
 ]
 
@@ -68,11 +77,11 @@ export const groupsMock: Group[] = groupsWithoutColor.map((group, index) => ({
 }))
 
 export const criteriaMock: Criterion[] = [
-  { id: 'criatividade', name: 'Criatividade', description: 'Originalidade e inovação da proposta.', weight: 30, evaluatorProfile: 'banca' },
-  { id: 'tecnica', name: 'Técnica', description: 'Domínio e execução da apresentação.', weight: 25, evaluatorProfile: 'banca' },
-  { id: 'apresentacao', name: 'Apresentação', description: 'Clareza, expressão e presença de palco.', weight: 20, evaluatorProfile: 'mentores' },
-  { id: 'equipe', name: 'Trabalho em equipe', description: 'Colaboração na construção da solução.', weight: 15, evaluatorProfile: 'mentores' },
-  { id: 'impacto', name: 'Impacto', description: 'Capacidade de envolver e surpreender.', weight: 10, evaluatorProfile: 'gestores' },
+  { id: 'criatividade', name: 'Criatividade', description: 'Originalidade e inovação da proposta.', weight: 30, evaluatorProfile: 'banca', inputKind: 'score', questions: [] },
+  { id: 'tecnica', name: 'Técnica', description: 'Domínio e execução da apresentação.', weight: 25, evaluatorProfile: 'banca', inputKind: 'score', questions: [] },
+  { id: 'apresentacao', name: 'Apresentação', description: 'Clareza, expressão e presença de palco.', weight: 20, evaluatorProfile: 'mentores', inputKind: 'score', questions: [] },
+  { id: 'equipe', name: 'Trabalho em equipe', description: 'Colaboração na construção da solução.', weight: 15, evaluatorProfile: 'mentores', inputKind: 'attendance', questions: [] },
+  { id: 'impacto', name: 'Impacto', description: 'Capacidade de envolver e surpreender.', weight: 10, evaluatorProfile: 'gestores', inputKind: 'questions', questions: [] },
 ]
 
 export const scoringRuleMock: ScoringRule = {
@@ -87,19 +96,26 @@ export const votingResultsMock: VotingResults = {
   receivedEvaluationCount: 48,
   groupCount: 6,
   ranking: [
-    { groupId: 'grupo-aurora', position: '01', name: 'Grupo Aurora', averageScore: 9.25 },
-    { groupId: 'vozes-do-amanha', position: '02', name: 'Vozes do Amanhã', averageScore: 8.88 },
-    { groupId: 'coletivo-prisma', position: '03', name: 'Coletivo Prisma', averageScore: 8.63 },
-    { groupId: 'companhia-movimento', position: '04', name: 'Companhia Movimento', averageScore: 8.25 },
-    { groupId: 'banda-horizonte', position: '05', name: 'Banda Horizonte', averageScore: 8.13 },
-    { groupId: 'nucleo-essencia', position: '06', name: 'Núcleo Essência', averageScore: 7.75 },
+    { groupId: 'grupo-aurora', position: '01', name: 'Grupo Aurora', averageScore: 9.25, consultationCount: 2, isProvisional: true },
+    { groupId: 'vozes-do-amanha', position: '02', name: 'Vozes do Amanhã', averageScore: 8.88, consultationCount: 1, isProvisional: true },
+    { groupId: 'coletivo-prisma', position: '03', name: 'Coletivo Prisma', averageScore: 8.63, consultationCount: 0, isProvisional: true },
+    { groupId: 'companhia-movimento', position: '04', name: 'Companhia Movimento', averageScore: 8.25, consultationCount: 1, isProvisional: true },
+    { groupId: 'banda-horizonte', position: '05', name: 'Banda Horizonte', averageScore: 8.13, consultationCount: 0, isProvisional: true },
+    { groupId: 'nucleo-essencia', position: '06', name: 'Núcleo Essência', averageScore: 7.75, consultationCount: 0, isProvisional: true },
   ],
   juryProgress: [
-    { name: 'Ana Martins', isCompleted: true },
-    { name: 'Carlos Lima', isCompleted: true },
-    { name: 'Beatriz Souza', isCompleted: true },
-    { name: 'Pedro Alves', isCompleted: false },
+    { participantId: 'ana', name: 'Ana Martins', profile: 'banca', evaluatedGroupCount: 6, activeGroupCount: 6, isCompleted: true, hasEntered: true, projectName: '' },
+    { participantId: 'carlos', name: 'Carlos Lima', profile: 'banca', evaluatedGroupCount: 6, activeGroupCount: 6, isCompleted: true, hasEntered: true, projectName: '' },
+    { participantId: 'beatriz', name: 'Beatriz Souza', profile: 'mentores', evaluatedGroupCount: 4, activeGroupCount: 6, isCompleted: false, hasEntered: true, projectName: '' },
+    { participantId: 'pedro', name: 'Pedro Alves', profile: 'gestores', evaluatedGroupCount: 2, activeGroupCount: 6, isCompleted: false, hasEntered: true, projectName: 'Projeto Norte' },
   ],
-  hiddenJuryCount: 8,
-  closingNotice: 'A classificação pode mudar até o encerramento em 12/12, às 18h.',
+  hiddenJuryCount: 0,
+  closingNotice: 'Resultado provisório. Baseado em 2 jurados da banca, 0 mentores e 0 gestores.',
+  isProvisional: true,
+  baseBancaCount: 2,
+  baseMentorCount: 0,
+  baseManagerCount: 0,
+  bancaMinRaters: 3,
+  copilotMinRaters: 2,
+  minimumsRelaxed: false,
 }
