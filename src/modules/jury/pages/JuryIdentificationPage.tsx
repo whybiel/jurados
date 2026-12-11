@@ -28,13 +28,9 @@ export default function JuryIdentificationPage() {
   const groups = useGroups()
   const criteria = useCriteria()
   const { updateParticipant } = useJury()
-  const [directory, setDirectory] = useState<{ expected: JuryDirectoryPerson[]; entered: JuryDirectoryPerson[] }>({
-    expected: [],
-    entered: [],
-  })
+  const [expectedPeople, setExpectedPeople] = useState<JuryDirectoryPerson[]>([])
   const [pending, setPending] = useState<PendingIdentity | null>(null)
   const [name, setName] = useState('')
-  const [projectName, setProjectName] = useState('')
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -45,7 +41,7 @@ export default function JuryIdentificationPage() {
     let active = true
     fetchJuryDirectory(votingSlug)
       .then((nextDirectory) => {
-        if (active) setDirectory(nextDirectory)
+        if (active) setExpectedPeople(nextDirectory.expected)
       })
       .catch((error: unknown) => {
         if (active) setSubmitError(error instanceof Error ? error.message : 'Não foi possível carregar os nomes.')
@@ -79,8 +75,7 @@ export default function JuryIdentificationPage() {
     }
   }
 
-  const roster = directory.expected.filter((person) => person.profile === profile)
-  const enteredManagers = directory.entered.filter((person) => person.profile === 'gestores')
+  const roster = expectedPeople.filter((person) => person.profile === profile)
 
   return (
     <JuryLayout
@@ -123,9 +118,6 @@ export default function JuryIdentificationPage() {
             <p className="text-fs18 font-semibold text-ink">
               {`${pending.name} (${evaluatorProfileLabel(pending.profile)})`}
             </p>
-            {pending.profile === 'gestores' && pending.projectName ? (
-              <p className="text-fs12 text-muted">{`Projeto: ${pending.projectName}`}</p>
-            ) : null}
           </Card>
         ) : null}
 
@@ -175,51 +167,25 @@ export default function JuryIdentificationPage() {
             className="flex w-full flex-col gap-4"
             onSubmit={(event) => {
               event.preventDefault()
-              const parsed = identificationSchema.safeParse({ name, profile: 'gestores', projectName })
+              const parsed = identificationSchema.safeParse({ name, profile: 'gestores', projectName: '' })
               if (!parsed.success) {
                 setSubmitError(parsed.error.issues[0]?.message ?? 'Confira os dados.')
                 return
               }
               setSubmitError(null)
-              setPending({ name: parsed.data.name, profile: 'gestores', projectName: parsed.data.projectName })
+              setPending({ name: parsed.data.name, profile: 'gestores', projectName: '' })
             }}
           >
             <div className="flex items-center justify-between gap-3">
-              <p className="text-fs14 font-semibold text-ink">Banca de Dúvidas</p>
+              <p className="text-fs14 font-semibold text-ink">{evaluatorProfileLabel('gestores')}</p>
               <button type="button" className="text-fs12 text-muted" onClick={() => chooseRoleClear(setSearchParams)}>
                 Trocar papel
               </button>
             </div>
             <JuryTextField label="Nome e sobrenome *" value={name} onChange={(event) => setName(event.target.value)} />
-            <JuryTextField
-              label="Projeto pelo qual sou responsável *"
-              value={projectName}
-              onChange={(event) => setProjectName(event.target.value)}
-            />
             <Button type="submit" fullWidth>
               Sou eu, continuar
             </Button>
-            {enteredManagers.length > 0 ? (
-              <div className="flex flex-col gap-2">
-                <p className="text-fs12 font-semibold text-ink">Quem já entrou</p>
-                {enteredManagers.map((person) => (
-                  <button
-                    key={person.id}
-                    type="button"
-                    onClick={() =>
-                      setPending({
-                        name: person.fullName,
-                        profile: 'gestores',
-                        projectName: person.projectName,
-                      })
-                    }
-                    className="rounded-control border border-line bg-white px-4 py-3 text-left text-fs14 text-ink hover:border-brand"
-                  >
-                    {`Sou eu: ${person.fullName}`}
-                  </button>
-                ))}
-              </div>
-            ) : null}
           </form>
         ) : null}
 

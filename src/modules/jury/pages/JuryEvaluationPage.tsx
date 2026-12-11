@@ -13,7 +13,7 @@ const EMPTY_DRAFT = { score: null, abstained: false, promptText: '', justificati
 
 export default function JuryEvaluationPage() {
   const { votingSlug = FEATURED_VOTING_ID } = useParams()
-  const { participant, drafts, submittedGroupIds, selectedGroupId, selectScore, setAbstained, setPromptText, setJustification, setItemScore } =
+  const { participant, drafts, submittedGroupIds, selectedGroupId, selectScore, setJustification, setItemScore } =
     useJury()
   const { selectedGroup, criteria, scoredCount, isComplete } = useEvaluationSummary()
 
@@ -63,7 +63,6 @@ export default function JuryEvaluationPage() {
                   criterion={criterion}
                   draft={draft}
                   onItemScore={setItemScore}
-                  onPromptText={setPromptText}
                   onJustification={setJustification}
                 />
               )
@@ -73,9 +72,7 @@ export default function JuryEvaluationPage() {
                 key={criterion.id}
                 criterion={criterion}
                 score={draft.score}
-                abstained={draft.abstained}
                 onSelectScore={selectScore}
-                onAbstain={criterion.inputKind === 'attendance' ? setAbstained : undefined}
               />
             )
           })}

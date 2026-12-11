@@ -3,6 +3,7 @@ import { Navigate, useParams } from 'react-router-dom'
 import { Button } from '../../../global/components/Button'
 import { FEATURED_VOTING_ID } from '../../../global/constants/appConstants'
 import { juryPaths } from '../../../routes/paths'
+import { FINAL_SCORE_CAPTION } from '../../voting/constants/evaluatorProfiles'
 import { AGREEMENT_SCALE_CAPTION } from '../../voting/constants/promptRubric'
 import { useGroups } from '../../voting/hooks/useVotingData'
 import { useJury } from '../context/JuryContext'
@@ -133,11 +134,10 @@ export default function JuryDoubtsPage() {
     >
       <div className="flex flex-col gap-5">
         <header className="flex flex-col gap-2">
-          <p className="text-fs10 font-semibold text-brand">BANCA DE DÚVIDAS</p>
+          <p className="text-fs10 font-semibold text-brand">BANCADA DE LÍDERES</p>
           <h1 className="text-fs25 font-bold text-ink">{participant.name}</h1>
           <p className="text-fs13 text-muted">
-            Marque os grupos que consultaram você e responda as perguntas de cada um. A pontuação final reúne a Banca,
-            os Mentores e a Banca de Dúvidas.
+            Marque os grupos que consultaram você e responda as perguntas de cada um. {FINAL_SCORE_CAPTION}
           </p>
           <p className="text-fs12 text-muted">{AGREEMENT_SCALE_CAPTION}</p>
         </header>

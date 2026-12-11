@@ -3,6 +3,7 @@ import { createSlug, emptyVotingResults, getSupabaseClient, mapCriterionRow, map
 import type { VotingRow } from '../../../lib/supabase'
 import type { CriterionFormData } from '../../admin/schemas/criterionFormSchema'
 import type { GroupFormData } from '../../admin/schemas/groupFormSchema'
+import { orderCriteria } from '../constants/eventCriteria'
 import { DEFAULT_DOUBT_QUESTIONS, SUGGESTED_BANCA_MIN_RATERS, SUGGESTED_COPILOT_MIN_RATERS } from '../constants/promptRubric'
 import type { Criterion, Group, ScoringRule, Voting, VotingResults } from '../types/voting'
 import { buildJuryParticipation } from '../utils/buildJuryParticipation'
@@ -97,13 +98,13 @@ export function fetchCriteria(votingId?: string): Promise<Criterion[]> {
     const embeddedResult = await (voting ? embedded.eq('voting_id', voting.id) : embedded)
 
     if (!embeddedResult.error) {
-      return ((embeddedResult.data ?? []) as Parameters<typeof mapCriterionRow>[0][]).map(mapCriterionRow)
+      return orderCriteria(((embeddedResult.data ?? []) as Parameters<typeof mapCriterionRow>[0][]).map(mapCriterionRow))
     }
 
     const plain = supabase.from('criteria').select('*').order('position', { ascending: true })
     const plainResult = await (voting ? plain.eq('voting_id', voting.id) : plain)
     if (plainResult.error) throw embeddedResult.error
-    return ((plainResult.data ?? []) as Parameters<typeof mapCriterionRow>[0][]).map(mapCriterionRow)
+    return orderCriteria(((plainResult.data ?? []) as Parameters<typeof mapCriterionRow>[0][]).map(mapCriterionRow))
   })
 }
 

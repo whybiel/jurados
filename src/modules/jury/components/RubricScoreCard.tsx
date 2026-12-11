@@ -10,7 +10,6 @@ interface RubricScoreCardProps {
   criterion: Criterion
   draft: CriterionDraft
   onItemScore: (criterionId: string, itemKey: string, score: number) => void
-  onPromptText: (criterionId: string, promptText: string) => void
   onJustification: (criterionId: string, justification: string) => void
 }
 
@@ -18,7 +17,6 @@ export const RubricScoreCard = memo(function RubricScoreCard({
   criterion,
   draft,
   onItemScore,
-  onPromptText,
   onJustification,
 }: RubricScoreCardProps) {
   return (
@@ -28,13 +26,6 @@ export const RubricScoreCard = memo(function RubricScoreCard({
         <span className="text-fs11 text-muted">{formatImportance(criterion.weight)}</span>
       </div>
       <p className="text-fs11 text-muted">{criterion.description}</p>
-      <TextArea
-        label="Prompt do grupo"
-        rows={5}
-        value={draft.promptText}
-        onChange={(event) => onPromptText(criterion.id, event.target.value)}
-        placeholder="Cole aqui o prompt usado pelo grupo."
-      />
       <p className="text-fs11 text-muted">{SCORE_BAND_CAPTION}</p>
       <ul className="flex flex-col gap-4">
         {PROMPT_RUBRIC.map((dimension) => (

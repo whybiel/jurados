@@ -25,10 +25,10 @@ export function createEmptyDrafts(criteria: Criterion[]): DraftByCriterion {
 
 export function isCriterionDraftComplete(criterion: Criterion, draft: CriterionDraft | undefined): boolean {
   if (!draft) return false
-  if (criterion.inputKind === 'attendance') return draft.abstained || draft.score != null
+  if (criterion.inputKind === 'attendance') return draft.score != null
   if (criterion.inputKind === 'rubric') {
     const dimensionsComplete = PROMPT_RUBRIC.every((dimension) => typeof draft.items[dimension.key] === 'number')
-    return dimensionsComplete && draft.promptText.trim().length > 0 && draft.justification.trim().length > 0
+    return dimensionsComplete && draft.justification.trim().length > 0
   }
   if (criterion.inputKind === 'questions') {
     return (
@@ -50,11 +50,13 @@ export function criterionDraftScore(criterion: Criterion, draft: CriterionDraft 
   if (criterion.inputKind === 'questions') {
     if (criterion.questions.length === 0) return null
     if (criterion.questions.some((question) => typeof draft.items[question.id] !== 'number')) return null
+    const totalWeight = criterion.questions.reduce((sum, question) => sum + question.weight, 0)
+    if (totalWeight <= 0) return null
     const weighted = criterion.questions.reduce(
       (sum, question) => sum + (draft.items[question.id] as number) * question.weight,
       0,
     )
-    return Number((weighted / 100).toFixed(2))
+    return Number((weighted / totalWeight).toFixed(2))
   }
   return draft.score
 }

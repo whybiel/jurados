@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '../../../global/components/Button'
 import { Card } from '../../../global/components/Card'
 import { TextField } from '../../../global/components/TextField'
-import { evaluatorProfileLabel, type EvaluatorProfileId } from '../../voting/constants/evaluatorProfiles'
+import { EVALUATOR_PROFILES, evaluatorProfileLabel, type EvaluatorProfileId } from '../../voting/constants/evaluatorProfiles'
 import { addExpectedJuror, fetchExpectedJurors, removeExpectedJuror } from '../../voting/services/votingService'
 
 interface ExpectedPerson {
@@ -73,8 +73,11 @@ export function ExpectedJurorsCard({ votingId }: { votingId: string }) {
           onChange={(event) => setProfile(event.target.value as EvaluatorProfileId)}
           className="rounded-field border border-line-strong bg-white px-3 py-2 text-fs13 text-ink"
         >
-          <option value="banca">Banca</option>
-          <option value="mentores">Mentores</option>
+          {EVALUATOR_PROFILES.filter((option) => option.id !== 'gestores').map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.label}
+            </option>
+          ))}
         </select>
         <Button type="button" variant="secondary" isLoading={isSaving} onClick={() => void addPerson()}>
           Incluir na lista

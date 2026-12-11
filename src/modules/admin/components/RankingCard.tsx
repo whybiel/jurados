@@ -66,7 +66,7 @@ export function RankingCard({
       <p className="text-fs11 text-muted">Pontuação final de 1 a 10, com a importância de cada ponto avaliado</p>
       {minimumsRelaxed ? (
         <p className="mt-2 text-fs11 text-brand-dark">
-          {`O mínimo foi reduzido: banca ${bancaMinRaters}, Uso do Copilot ${copilotMinRaters}.`}
+          {`O mínimo foi reduzido: banca ${bancaMinRaters}, Uso do Microsoft Copilot ${copilotMinRaters}.`}
         </p>
       ) : null}
 

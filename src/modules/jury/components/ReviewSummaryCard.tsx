@@ -1,4 +1,5 @@
 import { Card } from '../../../global/components/Card'
+import { FINAL_SCORE_CAPTION } from '../../voting/constants/evaluatorProfiles'
 import { formatScore } from '../../../global/utils/formatScore'
 import type { Criterion } from '../../voting/types/voting'
 import { criterionDraftScore } from '../services/juryHelpers'
@@ -23,14 +24,10 @@ export function ReviewSummaryCard({ groupName, criteria, drafts, averageScore }:
           return (
             <li key={criterion.id} className="flex items-center justify-between gap-3">
               <span className="text-fs13 font-medium text-ink">{criterion.name}</span>
-              {draft?.abstained ? (
-                <span className="text-fs12 text-muted">Não acompanhei</span>
-              ) : (
-                <span className="flex items-baseline gap-[10px]">
-                  <span className="text-right text-fs15 font-bold text-ink">{score ?? '—'}</span>
-                  <span className="text-fs11 text-muted">/ {MAX_SCORE}</span>
-                </span>
-              )}
+              <span className="flex items-baseline gap-[10px]">
+                <span className="text-right text-fs15 font-bold text-ink">{score ?? '—'}</span>
+                <span className="text-fs11 text-muted">/ {MAX_SCORE}</span>
+              </span>
             </li>
           )
         })}
@@ -39,7 +36,7 @@ export function ReviewSummaryCard({ groupName, criteria, drafts, averageScore }:
       <div className="flex items-center justify-between border-t border-line pt-4">
         <span className="flex flex-col">
           <span className="text-fs13 font-medium text-ink">Sua média</span>
-          <span className="text-fs11 text-muted">A pontuação final reúne a Banca, os Mentores e a Banca de Dúvidas</span>
+          <span className="text-fs11 text-muted">{FINAL_SCORE_CAPTION}</span>
         </span>
         <span className="text-fs25 font-bold text-brand">{formatScore(averageScore)}</span>
       </div>

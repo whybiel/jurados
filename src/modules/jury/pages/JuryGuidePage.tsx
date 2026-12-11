@@ -2,6 +2,7 @@ import { Navigate, useParams } from 'react-router-dom'
 import { ButtonLink } from '../../../global/components/ButtonLink'
 import { FEATURED_VOTING_ID } from '../../../global/constants/appConstants'
 import { juryPaths } from '../../../routes/paths'
+import { FINAL_SCORE_CAPTION } from '../../voting/constants/evaluatorProfiles'
 import { formatImportance } from '../../voting/utils/inputKind'
 import { useJury } from '../context/JuryContext'
 import { useProfileCriteria } from '../hooks/useProfileCriteria'
@@ -28,7 +29,7 @@ export default function JuryGuidePage() {
       title: 'Cada ponto tem a sua importância',
       description: `${criteria
         .map((criterion) => `${criterion.name} (${formatImportance(criterion.weight)})`)
-        .join(', ')}. A pontuação final reúne a Banca, os Mentores e a Banca de Dúvidas.`,
+        .join(', ')}. ${FINAL_SCORE_CAPTION}`,
     },
     {
       position: '03',

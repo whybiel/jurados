@@ -13,12 +13,3 @@ export const identificationSchema = z
     profile: z.enum(['banca', 'mentores', 'gestores'], { error: 'Escolha um papel' }),
     projectName: z.string().trim().default(''),
   })
-  .superRefine((value, context) => {
-    if (value.profile === 'gestores' && value.projectName.length === 0) {
-      context.addIssue({
-        code: 'custom',
-        path: ['projectName'],
-        message: 'Informe o projeto pelo qual você é responsável',
-      })
-    }
-  })

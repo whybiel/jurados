@@ -1,4 +1,6 @@
+import { applyCanonicalCriterion } from '../../modules/voting/constants/eventCriteria'
 import { isEvaluatorProfileId } from '../../modules/voting/constants/evaluatorProfiles'
+import { isRetiredDoubtPrompt } from '../../modules/voting/constants/promptRubric'
 import type { Criterion, Group, InputKind, ScoringRule, Voting, VotingResults } from '../../modules/voting/types/voting'
 import type { CriterionQuestionRow, CriterionRow, GroupRow, VotingRow } from './types'
 
@@ -66,6 +68,7 @@ export function mapCriterionRow(
   row: CriterionRow & { criterion_questions?: CriterionQuestionRow[] | null },
 ): Criterion {
   const questions = [...(row.criterion_questions ?? [])]
+    .filter((question) => !isRetiredDoubtPrompt(question.prompt))
     .sort((left, right) => left.position - right.position)
     .map((question) => ({
       id: question.id,
@@ -74,7 +77,7 @@ export function mapCriterionRow(
       position: question.position,
     }))
 
-  return {
+  return applyCanonicalCriterion({
     id: row.id,
     name: row.name,
     description: row.description,
@@ -82,7 +85,7 @@ export function mapCriterionRow(
     evaluatorProfile: isEvaluatorProfileId(row.evaluator_profile) ? row.evaluator_profile : 'banca',
     inputKind: mapInputKind(row.input_kind),
     questions,
-  }
+  })
 }
 
 export function mapScoringRuleFromVoting(row: Pick<VotingRow, 'score_scale' | 'score_interval' | 'score_calculation'>): ScoringRule {

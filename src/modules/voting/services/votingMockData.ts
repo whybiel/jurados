@@ -77,11 +77,51 @@ export const groupsMock: Group[] = groupsWithoutColor.map((group, index) => ({
 }))
 
 export const criteriaMock: Criterion[] = [
-  { id: 'criatividade', name: 'Criatividade', description: 'Originalidade e inovação da proposta.', weight: 30, evaluatorProfile: 'banca', inputKind: 'score', questions: [] },
-  { id: 'tecnica', name: 'Técnica', description: 'Domínio e execução da apresentação.', weight: 25, evaluatorProfile: 'banca', inputKind: 'score', questions: [] },
-  { id: 'apresentacao', name: 'Apresentação', description: 'Clareza, expressão e presença de palco.', weight: 20, evaluatorProfile: 'mentores', inputKind: 'score', questions: [] },
-  { id: 'equipe', name: 'Trabalho em equipe', description: 'Colaboração na construção da solução.', weight: 15, evaluatorProfile: 'mentores', inputKind: 'attendance', questions: [] },
-  { id: 'impacto', name: 'Impacto', description: 'Capacidade de envolver e surpreender.', weight: 10, evaluatorProfile: 'gestores', inputKind: 'questions', questions: [] },
+  {
+    id: 'cumprimento',
+    name: 'Cumprimento do Desafio',
+    description: 'O vídeo cumpriu a proposta, conectando os 05 projetos e demonstrando seu valor para a Aché?',
+    weight: 35,
+    evaluatorProfile: 'banca',
+    inputKind: 'score',
+    questions: [],
+  },
+  {
+    id: 'narrativa',
+    name: 'Abrangência e Criatividade da Narrativa',
+    description: 'A narrativa contemplou todos os projetos de forma criativa, clara e envolvente?',
+    weight: 25,
+    evaluatorProfile: 'banca',
+    inputKind: 'score',
+    questions: [],
+  },
+  {
+    id: 'copilot',
+    name: 'Uso do Microsoft Copilot',
+    description: 'Qualidade dos prompts e aproveitamento do Copilot na construção do vídeo.',
+    weight: 15,
+    evaluatorProfile: 'mentores',
+    inputKind: 'rubric',
+    questions: [],
+  },
+  {
+    id: 'interacao',
+    name: 'Interação com a Bancada de Líderes',
+    description: 'Qualidade das perguntas e aproveitamento das orientações recebidas.',
+    weight: 15,
+    evaluatorProfile: 'gestores',
+    inputKind: 'questions',
+    questions: [],
+  },
+  {
+    id: 'organizacao',
+    name: 'Organização da Equipe',
+    description: 'Distribuição das atividades e colaboração durante a execução.',
+    weight: 10,
+    evaluatorProfile: 'mentores',
+    inputKind: 'attendance',
+    questions: [],
+  },
 ]
 
 export const scoringRuleMock: ScoringRule = {
