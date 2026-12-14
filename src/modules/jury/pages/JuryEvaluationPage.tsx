@@ -13,8 +13,7 @@ const EMPTY_DRAFT = { score: null, abstained: false, promptText: '', justificati
 
 export default function JuryEvaluationPage() {
   const { votingSlug = FEATURED_VOTING_ID } = useParams()
-  const { participant, drafts, submittedGroupIds, selectedGroupId, selectScore, setJustification, setItemScore } =
-    useJury()
+  const { participant, drafts, submittedGroupIds, selectedGroupId, selectScore, setItemScore } = useJury()
   const { selectedGroup, criteria, scoredCount, isComplete } = useEvaluationSummary()
 
   if (participant.profile === 'gestores') {
@@ -63,7 +62,6 @@ export default function JuryEvaluationPage() {
                   criterion={criterion}
                   draft={draft}
                   onItemScore={setItemScore}
-                  onJustification={setJustification}
                 />
               )
             }

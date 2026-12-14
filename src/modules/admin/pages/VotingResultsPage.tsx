@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom'
 import { SectionIntro } from '../../../global/components/SectionIntro'
 import { useLiveVotingResults } from '../../voting/hooks/useLiveVotingResults'
+import { ExportBackupCard } from '../components/ExportBackupCard'
 import { JuryParticipationCard } from '../components/JuryParticipationCard'
 import { ParticipantAdminCard } from '../components/ParticipantAdminCard'
 import { RankingCard } from '../components/RankingCard'
@@ -42,6 +43,8 @@ export default function VotingResultsPage() {
         />
         <JuryParticipationCard results={results} />
       </div>
+
+      <ExportBackupCard votingId={votingId} />
 
       <ParticipantAdminCard progress={results.juryProgress} onChanged={refresh} />
 

@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test src/modules/voting/utils/calculateOfficialScore.test.ts src/modules/admin/services/backupWorkbook.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
@@ -15,6 +16,7 @@
     "@supabase/supabase-js": "^2.120.0",
     "@tailwindcss/vite": "^4.3.5",
     "clsx": "^2.1.1",
+    "exceljs": "^4.4.0",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

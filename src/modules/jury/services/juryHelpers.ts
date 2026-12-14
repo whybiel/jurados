@@ -27,8 +27,7 @@ export function isCriterionDraftComplete(criterion: Criterion, draft: CriterionD
   if (!draft) return false
   if (criterion.inputKind === 'attendance') return draft.score != null
   if (criterion.inputKind === 'rubric') {
-    const dimensionsComplete = PROMPT_RUBRIC.every((dimension) => typeof draft.items[dimension.key] === 'number')
-    return dimensionsComplete && draft.justification.trim().length > 0
+    return PROMPT_RUBRIC.every((dimension) => typeof draft.items[dimension.key] === 'number')
   }
   if (criterion.inputKind === 'questions') {
     return (

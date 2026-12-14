@@ -1,5 +1,4 @@
 import { memo } from 'react'
-import { TextArea } from '../../../global/components/TextArea'
 import { PROMPT_RUBRIC, SCORE_BAND_CAPTION } from '../../voting/constants/promptRubric'
 import { formatImportance } from '../../voting/utils/inputKind'
 import type { Criterion } from '../../voting/types/voting'
@@ -10,14 +9,12 @@ interface RubricScoreCardProps {
   criterion: Criterion
   draft: CriterionDraft
   onItemScore: (criterionId: string, itemKey: string, score: number) => void
-  onJustification: (criterionId: string, justification: string) => void
 }
 
 export const RubricScoreCard = memo(function RubricScoreCard({
   criterion,
   draft,
   onItemScore,
-  onJustification,
 }: RubricScoreCardProps) {
   return (
     <li className="flex flex-col gap-4 rounded-card border border-line bg-white p-[16px]">
@@ -39,13 +36,6 @@ export const RubricScoreCard = memo(function RubricScoreCard({
           </li>
         ))}
       </ul>
-      <TextArea
-        label="Justificativa"
-        rows={3}
-        value={draft.justification}
-        onChange={(event) => onJustification(criterion.id, event.target.value)}
-        placeholder="Explique a nota em uma ou duas frases."
-      />
     </li>
   )
 })

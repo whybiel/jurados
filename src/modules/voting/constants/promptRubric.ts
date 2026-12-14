@@ -1,9 +1,7 @@
+/** Nesta etapa ficam as duas perguntas que mais definem o uso do Copilot: o objetivo do prompt e a iteração. */
 export const PROMPT_RUBRIC = [
-  { key: 'objetivo', label: 'Objetivo claro' },
-  { key: 'contexto', label: 'Contexto fornecido' },
-  { key: 'fonte', label: 'Fonte ou material de apoio indicado' },
-  { key: 'resultado', label: 'Resultado esperado definido' },
-  { key: 'iteracao', label: 'Iteração e refinamento' },
+  { key: 'objetivo', label: 'O prompt tinha um objetivo claro?' },
+  { key: 'iteracao', label: 'Houve iteração e refinamento com o Copilot?' },
 ] as const
 
 export type PromptRubricKey = (typeof PROMPT_RUBRIC)[number]['key']
