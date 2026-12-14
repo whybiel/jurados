@@ -12,40 +12,43 @@ interface CanonicalCriterion {
 const CANONICAL_CRITERIA: CanonicalCriterion[] = [
   {
     name: 'Cumprimento do Desafio',
-    description: 'O vídeo cumpriu a proposta, conectando os 05 projetos e demonstrando seu valor para a Aché?',
-    weight: 35,
+    description:
+      'O vídeo apresentou os 05 projetos, explicando seus objetivos e demonstrando o valor e o impacto para a Aché?',
+    weight: 40,
     rank: 1,
     aliases: ['cumprimento do desafio', 'valor e impacto'],
   },
   {
     name: 'Abrangência e Criatividade da Narrativa',
-    description: 'A narrativa contemplou todos os projetos de forma criativa, clara e envolvente?',
-    weight: 25,
+    description:
+      'Os projetos foram conectados em uma narrativa única, criativa e envolvente, com informações claras e bem organizadas?',
+    weight: 30,
     rank: 2,
     aliases: ['abrangencia e criatividade da narrativa', 'comunicacao'],
   },
   {
     name: 'Uso do Microsoft Copilot',
-    description: 'Qualidade dos prompts e aproveitamento do Copilot na construção do vídeo.',
-    weight: 15,
+    description:
+      'A equipe utilizou o Copilot na construção do vídeo, demonstrando qualidade dos prompts e aproveitamento dos recursos da ferramenta.',
+    weight: 20,
     rank: 3,
     aliases: ['uso do microsoft copilot', 'uso do copilot'],
   },
   {
-    name: 'Interação com a Bancada de Líderes',
-    description: 'Qualidade das perguntas e aproveitamento das orientações recebidas.',
-    weight: 15,
-    rank: 4,
-    aliases: ['interacao com a bancada', 'integracao com os lider'],
-  },
-  {
     name: 'Organização da Equipe',
-    description: 'Distribuição das atividades e colaboração durante a execução.',
+    description: 'A equipe distribuiu as atividades, colaborou durante a execução e organizou o trabalho para cumprir o desafio?',
     weight: 10,
-    rank: 5,
+    rank: 4,
     aliases: ['organizacao da equipe', 'trabalho em equipe'],
   },
 ]
+
+const RETIRED_CRITERION_ALIASES = ['interacao com a bancada', 'integracao com os lider']
+
+export function isRetiredCriterionName(name: string): boolean {
+  const key = normalizePersonName(name)
+  return RETIRED_CRITERION_ALIASES.some((alias) => key.startsWith(alias))
+}
 
 function canonicalCriterionFor(name: string): CanonicalCriterion | null {
   const key = normalizePersonName(name)

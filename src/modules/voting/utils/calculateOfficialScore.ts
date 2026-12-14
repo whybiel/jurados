@@ -1,4 +1,4 @@
-export type ScoreProfile = 'banca' | 'mentores' | 'gestores'
+export type ScoreProfile = 'banca' | 'mentores'
 export type ScoreInputKind = 'score' | 'rubric' | 'attendance' | 'questions'
 
 export interface OfficialScoreCriterion {
@@ -48,7 +48,6 @@ export interface OfficialGroupScore {
   groupId: string
   name: string
   averageScore: number
-  consultationCount: number
   isProvisional: boolean
 }
 
@@ -57,16 +56,15 @@ export interface OfficialScoreResult {
   isProvisional: boolean
   baseBancaCount: number
   baseMentorCount: number
-  baseManagerCount: number
 }
 
-type CriterionRule = 'banca' | 'rubric' | 'attendance' | 'consultation' | 'open'
+type CriterionRule = 'banca' | 'rubric' | 'attendance' | 'open'
 
-function ruleFor(criterion: OfficialScoreCriterion): CriterionRule {
+function ruleFor(criterion: OfficialScoreCriterion): CriterionRule | null {
+  if (criterion.inputKind === 'questions') return null
   if (criterion.profile === 'banca') return 'banca'
   if (criterion.inputKind === 'rubric') return 'rubric'
   if (criterion.inputKind === 'attendance') return 'attendance'
-  if (criterion.profile === 'gestores' || criterion.inputKind === 'questions') return 'consultation'
   return 'open'
 }
 
@@ -104,9 +102,7 @@ export function calculateOfficialScore(input: OfficialScoreInput): OfficialScore
     return values
   }
 
-  const assess = (groupId: string, criterion: OfficialScoreCriterion) => {
-    const rule = ruleFor(criterion)
-
+  const assess = (groupId: string, criterion: OfficialScoreCriterion, rule: CriterionRule) => {
     if (rule === 'banca' || rule === 'rubric') {
       const profile = rule === 'banca' ? 'banca' : 'mentores'
       const minimum = rule === 'banca' ? input.bancaMinRaters : input.copilotMinRaters
@@ -121,18 +117,10 @@ export function calculateOfficialScore(input: OfficialScoreInput): OfficialScore
       } as const
     }
 
-    if (rule === 'consultation') {
-      const values = scoresFor(groupId, criterion.id, () => true)
-      if (values.length === 0) return { state: 'not_applicable', mean: 0 } as const
-      return { state: 'evaluated', mean: average(values) } as const
-    }
-
     const values = scoresFor(groupId, criterion.id, () => true)
     if (values.length === 0) return { state: 'pending', mean: 0 } as const
     return { state: 'evaluated', mean: average(values) } as const
   }
-
-  const consultationCriteria = input.criteria.filter((criterion) => ruleFor(criterion) === 'consultation')
 
   const ranking = input.groups.map((group) => {
     let weighted = 0
@@ -140,28 +128,18 @@ export function calculateOfficialScore(input: OfficialScoreInput): OfficialScore
     let pending = false
 
     for (const criterion of input.criteria) {
-      const outcome = assess(group.id, criterion)
-      if (outcome.state === 'not_applicable') continue
+      const rule = ruleFor(criterion)
+      if (!rule) continue
+      const outcome = assess(group.id, criterion, rule)
       if (outcome.state === 'pending') pending = true
       denominator += criterion.weight
       weighted += outcome.mean * criterion.weight
-    }
-
-    const consulted = new Set<string>()
-    for (const criterion of consultationCriteria) {
-      for (const score of input.scores) {
-        if (score.criterionId !== criterion.id || score.abstained || score.score == null) continue
-        const evaluation = evaluationById.get(score.evaluationId)
-        if (!evaluation || evaluation.groupId !== group.id) continue
-        consulted.add(evaluation.participantId)
-      }
     }
 
     return {
       groupId: group.id,
       name: group.name,
       averageScore: denominator <= 0 ? 0 : Number((weighted / denominator).toFixed(2)),
-      consultationCount: consulted.size,
       isProvisional: input.votingOpen || pending,
     }
   })
@@ -177,7 +155,5 @@ export function calculateOfficialScore(input: OfficialScoreInput): OfficialScore
     baseMentorCount: input.participants.filter(
       (participant) => participant.profile === 'mentores' && fullCoverageIds.has(participant.id),
     ).length,
-    baseManagerCount: input.participants.filter((participant) => participant.profile === 'gestores' && participant.concluded)
-      .length,
   }
 }

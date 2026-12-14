@@ -1,6 +1,6 @@
 import { shouldUseMocks, getSupabaseClient } from '../../../lib/supabase'
 import type { VotingRow } from '../../../lib/supabase'
-import { DEFAULT_DOUBT_QUESTIONS, PROMPT_RUBRIC } from '../../voting/constants/promptRubric'
+import { PROMPT_RUBRIC } from '../../voting/constants/promptRubric'
 import {
   fetchCriteria,
   fetchExpectedJurors,
@@ -10,19 +10,14 @@ import {
 } from '../../voting/services/votingService'
 import type { Criterion } from '../../voting/types/voting'
 import { normalizePersonName } from '../../voting/utils/personName'
-import type {
-  BackupAggregate,
-  BackupCriterion,
-  BackupMark,
-  BackupPerson,
-  BackupQuestion,
-  BackupWorkbookInput,
-} from './backupWorkbook'
+import type { BackupAggregate, BackupCriterion, BackupMark, BackupPerson, BackupWorkbookInput } from './backupWorkbook'
 
 const FALLBACK_BANCA: BackupCriterion[] = [
-  { id: 'desafio', name: 'Cumprimento do Desafio', weight: 35 },
-  { id: 'narrativa', name: 'Abrangência e Criatividade da Narrativa', weight: 25 },
+  { id: 'desafio', name: 'Cumprimento do Desafio', weight: 40 },
+  { id: 'narrativa', name: 'Abrangência e Criatividade da Narrativa', weight: 30 },
 ]
+
+type BackupProfile = 'banca' | 'mentores'
 
 export async function loadScoreBackup(votingId: string, filled: boolean): Promise<BackupWorkbookInput> {
   const [voting, groups, criteria, expected] = await Promise.all([
@@ -41,8 +36,6 @@ export async function loadScoreBackup(votingId: string, filled: boolean): Promis
     .map(toCriterion)
   const copilot = criteria.find((criterion) => criterion.inputKind === 'rubric')
   const team = criteria.find((criterion) => criterion.inputKind === 'attendance')
-  const leader = criteria.find((criterion) => criterion.evaluatorProfile === 'gestores' || criterion.inputKind === 'questions')
-  const leaderQuestions = leaderQuestionsOf(leader)
 
   const input: BackupWorkbookInput = {
     votingName: voting.name,
@@ -53,57 +46,35 @@ export async function loadScoreBackup(votingId: string, filled: boolean): Promis
     groups: activeGroups.map((group) => ({ id: group.id, name: group.name })),
     bancaCriteria: bancaCriteria.length > 0 ? bancaCriteria : FALLBACK_BANCA,
     copilotQuestions: PROMPT_RUBRIC.map((question) => ({ key: question.key, label: question.label })),
-    copilotWeight: copilot?.weight ?? 15,
+    copilotWeight: copilot?.weight ?? 20,
     teamCriterion: team ? toCriterion(team) : { id: 'equipe', name: 'Organização da Equipe', weight: 10 },
-    leaderQuestions,
-    leaderWeight: leader?.weight ?? 15,
     banca: [],
     mentors: [],
-    leaders: [],
     bancaScores: [],
     copilotItems: [],
     copilotAggregates: [],
     teamScores: [],
-    leaderItems: [],
-    leaderAggregates: [],
   }
 
   if (!filled) return input
   if (shouldUseMocks()) return fillFromMock(input, votingId)
 
   const row = await resolveVotingRow(votingId)
-  return fillFromDatabase(input, row.id, expected, copilot?.id ?? '', leader?.id ?? '')
+  return fillFromDatabase(input, row.id, expected, copilot?.id ?? '')
 }
 
 function toCriterion(criterion: Criterion): BackupCriterion {
   return { id: criterion.id, name: criterion.name, weight: criterion.weight }
 }
 
-function leaderQuestionsOf(criterion: Criterion | undefined): BackupQuestion[] {
-  if (criterion && criterion.questions.length > 0) {
-    return criterion.questions.map((question) => ({
-      key: question.id,
-      label: question.prompt,
-      weight: question.weight,
-    }))
-  }
-  return DEFAULT_DOUBT_QUESTIONS.map((question) => ({
-    key: `pergunta-${question.position}`,
-    label: question.prompt,
-    weight: question.weight,
-  }))
-}
-
 async function fillFromMock(input: BackupWorkbookInput, votingId: string): Promise<BackupWorkbookInput> {
   const results = await fetchVotingResults(votingId)
   const banca = results.juryProgress.filter((person) => person.profile === 'banca')
   const mentors = results.juryProgress.filter((person) => person.profile === 'mentores')
-  const leaders = results.juryProgress.filter((person) => person.profile === 'gestores')
   return {
     ...input,
     banca: banca.map((person) => ({ id: person.participantId, name: person.name })),
     mentors: mentors.map((person) => ({ id: person.participantId, name: person.name })),
-    leaders: leaders.map((person) => ({ id: person.participantId, name: person.name })),
   }
 }
 
@@ -119,9 +90,8 @@ async function resolveVotingRow(votingIdOrSlug: string): Promise<VotingRow> {
 async function fillFromDatabase(
   input: BackupWorkbookInput,
   votingUuid: string,
-  expected: { id: string; fullName: string; nameKey: string; profile: 'banca' | 'mentores' | 'gestores' }[],
+  expected: { id: string; fullName: string; nameKey: string; profile: BackupProfile }[],
   copilotCriterionId: string,
-  leaderCriterionId: string,
 ): Promise<BackupWorkbookInput> {
   const supabase = getSupabaseClient()
   const activeGroupIds = new Set(input.groups.map((group) => group.id))
@@ -158,14 +128,10 @@ async function fillFromDatabase(
   }
 
   const bancaIds = new Set(input.bancaCriteria.map((criterion) => criterion.id))
-  const leaderKeys = new Set(input.leaderQuestions.map((question) => question.key))
-
   const bancaScores: BackupMark[] = []
   const copilotItems: BackupMark[] = []
   const copilotAggregates: BackupAggregate[] = []
   const teamScores: BackupMark[] = []
-  const leaderItems: BackupMark[] = []
-  const leaderAggregates: BackupAggregate[] = []
 
   for (const score of scoreRows) {
     if (score.abstained || score.score == null) continue
@@ -193,18 +159,6 @@ async function fillFromDatabase(
         itemKeys: scoreItems.map((item) => item.item_key),
       })
     }
-    if (leaderCriterionId && score.criterion_id === leaderCriterionId) {
-      for (const item of scoreItems) {
-        if (!leaderKeys.has(item.item_key)) continue
-        leaderItems.push({ personId, groupId, key: item.item_key, score: Number(item.score) })
-      }
-      leaderAggregates.push({
-        personId,
-        groupId,
-        score: numericScore,
-        itemKeys: scoreItems.map((item) => item.item_key),
-      })
-    }
   }
 
   const participantList = participants ?? []
@@ -212,20 +166,17 @@ async function fillFromDatabase(
     ...input,
     banca: mergePeople(participantList, expected, 'banca'),
     mentors: mergePeople(participantList, expected, 'mentores'),
-    leaders: mergePeople(participantList, expected, 'gestores'),
     bancaScores,
     copilotItems,
     copilotAggregates,
     teamScores,
-    leaderItems,
-    leaderAggregates,
   }
 }
 
 function mergePeople(
-  participants: { id: string; full_name: string; name_key: string; evaluator_profile: 'banca' | 'mentores' | 'gestores' }[],
-  expected: { fullName: string; nameKey: string; profile: 'banca' | 'mentores' | 'gestores' }[],
-  profile: 'banca' | 'mentores' | 'gestores',
+  participants: { id: string; full_name: string; name_key: string; evaluator_profile: BackupProfile }[],
+  expected: { fullName: string; nameKey: string; profile: BackupProfile }[],
+  profile: BackupProfile,
 ): BackupPerson[] {
   const people: BackupPerson[] = []
   const seen = new Set<string>()

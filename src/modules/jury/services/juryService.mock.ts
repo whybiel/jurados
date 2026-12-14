@@ -5,7 +5,6 @@ import type { DraftByCriterion } from '../types/jury'
 import {
   SUBMIT_EVALUATION_DELAY_MS,
   type SubmitEvaluationPayload,
-  type SubmitGestorReviewPayload,
   type UpsertJuryParticipantPayload,
 } from './juryHelpers'
 import type { JuryDirectoryPerson } from './juryService.supabase'
@@ -63,20 +62,4 @@ export async function fetchGroupDraft(
 export async function submitEvaluation(payload: SubmitEvaluationPayload): Promise<void> {
   void payload
   await wait(SUBMIT_EVALUATION_DELAY_MS)
-}
-
-export async function submitGestorReview(payload: SubmitGestorReviewPayload): Promise<void> {
-  void payload
-  await wait(SUBMIT_EVALUATION_DELAY_MS)
-}
-
-export async function fetchGestorAnswers(
-  votingId: string,
-  participantId: string,
-  criterion: unknown,
-): Promise<{ groupId: string; locked: boolean; draft: DraftByCriterion[string] }[]> {
-  void votingId
-  void participantId
-  void criterion
-  return []
 }

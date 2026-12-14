@@ -1,18 +1,15 @@
 import { getSupabaseClient } from '../../../lib/supabase'
 import type { EvaluationScoreItemRow, EvaluationScoreRow, VotingRow } from '../../../lib/supabase'
-import { evaluatorProfileLabel } from '../../voting/constants/evaluatorProfiles'
+import { evaluatorProfileLabel, isEvaluatorProfileId } from '../../voting/constants/evaluatorProfiles'
 import type { EvaluatorProfileId } from '../../voting/constants/evaluatorProfiles'
 import type { Criterion } from '../../voting/types/voting'
 import { assertEventIsOpen } from '../../voting/utils/eventWindow'
 import { normalizePersonName } from '../../voting/utils/personName'
 import type { CriterionDraft, DraftByCriterion } from '../types/jury'
 import {
-  createEmptyDraft,
   createEmptyDrafts,
-  toCriterionSubmission,
   type CriterionSubmission,
   type SubmitEvaluationPayload,
-  type SubmitGestorReviewPayload,
   type UpsertJuryParticipantPayload,
 } from './juryHelpers'
 
@@ -77,20 +74,24 @@ export async function fetchJuryDirectory(votingId: string): Promise<{
   if (enteredError) throw enteredError
 
   return {
-    expected: (expected ?? []).map((person) => ({
-      id: person.id,
-      fullName: person.full_name,
-      profile: person.evaluator_profile as EvaluatorProfileId,
-      projectName: '',
-      nameKey: person.name_key,
-    })),
-    entered: (entered ?? []).map((person) => ({
-      id: person.id,
-      fullName: person.full_name,
-      profile: person.evaluator_profile as EvaluatorProfileId,
-      projectName: person.project_name ?? '',
-      nameKey: person.name_key,
-    })),
+    expected: (expected ?? [])
+      .filter((person) => isEvaluatorProfileId(person.evaluator_profile))
+      .map((person) => ({
+        id: person.id,
+        fullName: person.full_name,
+        profile: person.evaluator_profile,
+        projectName: '',
+        nameKey: person.name_key,
+      })),
+    entered: (entered ?? [])
+      .filter((person) => isEvaluatorProfileId(person.evaluator_profile))
+      .map((person) => ({
+        id: person.id,
+        fullName: person.full_name,
+        profile: person.evaluator_profile,
+        projectName: person.project_name ?? '',
+        nameKey: person.name_key,
+      })),
   }
 }
 
@@ -335,70 +336,4 @@ export async function submitEvaluation(payload: SubmitEvaluationPayload): Promis
     projectName: payload.participant.projectName,
   })
   await writeEvaluation(votingId, participant.id, payload.groupId, payload.submissions)
-}
-
-export async function submitGestorReview(payload: SubmitGestorReviewPayload): Promise<void> {
-  await assertVotingIsOpen(payload.votingId)
-  const votingId = await resolveVotingUuid(payload.votingId)
-  const participant = await upsertJuryParticipant({
-    votingId: payload.votingId,
-    fullName: payload.participant.name,
-    profile: 'gestores',
-    projectName: payload.participant.projectName,
-  })
-
-  const supabase = getSupabaseClient()
-  const current = await supabase
-    .from('evaluations')
-    .select('id, group_id, is_locked')
-    .eq('voting_id', votingId)
-    .eq('jury_participant_id', participant.id)
-  if (current.error) throw current.error
-
-  const selectedIds = new Set(payload.groups.map((group) => group.groupId))
-  for (const evaluation of current.data ?? []) {
-    if (evaluation.is_locked || selectedIds.has(evaluation.group_id)) continue
-    const removed = await supabase.from('evaluations').delete().eq('id', evaluation.id)
-    if (removed.error) throw removed.error
-  }
-
-  for (const group of payload.groups) {
-    const existing = (current.data ?? []).find((evaluation) => evaluation.group_id === group.groupId)
-    if (existing?.is_locked) continue
-    await writeEvaluation(votingId, participant.id, group.groupId, [
-      toCriterionSubmission(payload.criterion, group.draft),
-    ])
-  }
-
-  const concluded = await supabase
-    .from('jury_participants')
-    .update({ concluded_at: new Date().toISOString() })
-    .eq('id', participant.id)
-  if (concluded.error) throw concluded.error
-}
-
-export async function fetchGestorAnswers(
-  votingId: string,
-  participantId: string,
-  criterion: Criterion,
-): Promise<{ groupId: string; locked: boolean; draft: CriterionDraft }[]> {
-  const supabase = getSupabaseClient()
-  const resolvedVotingId = await resolveVotingUuid(votingId)
-  const evaluations = await supabase
-    .from('evaluations')
-    .select('id, group_id, is_locked')
-    .eq('voting_id', resolvedVotingId)
-    .eq('jury_participant_id', participantId)
-  if (evaluations.error) throw evaluations.error
-
-  const rows = []
-  for (const evaluation of evaluations.data ?? []) {
-    const draft = await fetchGroupDraft(votingId, participantId, evaluation.group_id, [criterion])
-    rows.push({
-      groupId: evaluation.group_id,
-      locked: Boolean(evaluation.is_locked),
-      draft: draft?.[criterion.id] ?? createEmptyDraft(criterion),
-    })
-  }
-  return rows
 }

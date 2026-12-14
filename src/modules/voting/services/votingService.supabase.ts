@@ -3,8 +3,9 @@ import { createSlug, emptyVotingResults, getSupabaseClient, mapCriterionRow, map
 import type { VotingRow } from '../../../lib/supabase'
 import type { CriterionFormData } from '../../admin/schemas/criterionFormSchema'
 import type { GroupFormData } from '../../admin/schemas/groupFormSchema'
-import { orderCriteria } from '../constants/eventCriteria'
-import { DEFAULT_DOUBT_QUESTIONS, SUGGESTED_BANCA_MIN_RATERS, SUGGESTED_COPILOT_MIN_RATERS } from '../constants/promptRubric'
+import { isEvaluatorProfileId } from '../constants/evaluatorProfiles'
+import { isRetiredCriterionName, orderCriteria } from '../constants/eventCriteria'
+import { SUGGESTED_BANCA_MIN_RATERS, SUGGESTED_COPILOT_MIN_RATERS } from '../constants/promptRubric'
 import type { Criterion, Group, ScoringRule, Voting, VotingResults } from '../types/voting'
 import { buildJuryParticipation } from '../utils/buildJuryParticipation'
 import { calculateOfficialScore } from '../utils/calculateOfficialScore'
@@ -98,35 +99,25 @@ export function fetchCriteria(votingId?: string): Promise<Criterion[]> {
     const embeddedResult = await (voting ? embedded.eq('voting_id', voting.id) : embedded)
 
     if (!embeddedResult.error) {
-      return orderCriteria(((embeddedResult.data ?? []) as Parameters<typeof mapCriterionRow>[0][]).map(mapCriterionRow))
+      return orderCriteria(visibleCriteria((embeddedResult.data ?? []) as Parameters<typeof mapCriterionRow>[0][]))
     }
 
     const plain = supabase.from('criteria').select('*').order('position', { ascending: true })
     const plainResult = await (voting ? plain.eq('voting_id', voting.id) : plain)
     if (plainResult.error) throw embeddedResult.error
-    return orderCriteria(((plainResult.data ?? []) as Parameters<typeof mapCriterionRow>[0][]).map(mapCriterionRow))
+    return orderCriteria(visibleCriteria((plainResult.data ?? []) as Parameters<typeof mapCriterionRow>[0][]))
   })
 }
 
-async function ensureDoubtQuestions(criterionId: string, inputKind: Criterion['inputKind']): Promise<void> {
-  if (inputKind !== 'questions') return
-  const supabase = getSupabaseClient()
-  const existing = await supabase
-    .from('criterion_questions')
-    .select('id', { count: 'exact', head: true })
-    .eq('criterion_id', criterionId)
-  if (existing.error) throw existing.error
-  if ((existing.count ?? 0) > 0) return
-
-  const { error } = await supabase.from('criterion_questions').insert(
-    DEFAULT_DOUBT_QUESTIONS.map((question) => ({
-      criterion_id: criterionId,
-      position: question.position,
-      prompt: question.prompt,
-      weight: question.weight,
-    })),
-  )
-  if (error) throw error
+function visibleCriteria(rows: Parameters<typeof mapCriterionRow>[0][]): Criterion[] {
+  return rows
+    .filter(
+      (row) =>
+        isEvaluatorProfileId(row.evaluator_profile) &&
+        row.input_kind !== 'questions' &&
+        !isRetiredCriterionName(row.name),
+    )
+    .map(mapCriterionRow)
 }
 
 export function fetchScoringRule(votingId?: string): Promise<ScoringRule> {
@@ -160,8 +151,8 @@ export async function loadVotingResults(votingId?: string): Promise<VotingResult
 
     const evaluationList = evaluations ?? []
     const scoreList = scores ?? []
-    const participantList = participants ?? []
-    const expectedList = expected ?? []
+    const participantList = (participants ?? []).filter((participant) => isEvaluatorProfileId(participant.evaluator_profile))
+    const expectedList = (expected ?? []).filter((person) => isEvaluatorProfileId(person.evaluator_profile))
     const criteria = await fetchCriteria(voting.slug)
     const activeGroups = groups.filter((group) => group.isActive)
     const votingOpen = voting.status !== 'closed'
@@ -219,7 +210,7 @@ export async function loadVotingResults(votingId?: string): Promise<VotingResult
     })
 
     const finishedJuryCount = juryProgress.filter((item) => item.isCompleted).length
-    const base = `Baseado em ${official.baseBancaCount} jurados da banca, ${official.baseMentorCount} mentores e ${official.baseManagerCount} gestores.`
+    const base = `Baseado em ${official.baseBancaCount} jurados da banca e ${official.baseMentorCount} mentores.`
     const until = voting.ends_at
       ? ` A ordem pode mudar até ${new Date(voting.ends_at).toLocaleString('pt-BR')}.`
       : ' A ordem pode mudar até o fim da janela.'
@@ -239,7 +230,6 @@ export async function loadVotingResults(votingId?: string): Promise<VotingResult
       isProvisional: official.isProvisional,
       baseBancaCount: official.baseBancaCount,
       baseMentorCount: official.baseMentorCount,
-      baseManagerCount: official.baseManagerCount,
       bancaMinRaters: voting.banca_min_raters ?? SUGGESTED_BANCA_MIN_RATERS,
       copilotMinRaters: voting.copilot_min_raters ?? SUGGESTED_COPILOT_MIN_RATERS,
       minimumsRelaxed:
@@ -407,7 +397,6 @@ export async function createCriterion(votingId: string, data?: Partial<Criterion
     .single()
 
   if (error) throw error
-  await ensureDoubtQuestions(row.id, inputKind)
   const refreshed = await supabase.from('criteria').select('*, criterion_questions(*)').eq('id', row.id).single()
   if (refreshed.error) throw refreshed.error
   invalidateCachedPromises('sb:')
@@ -433,9 +422,6 @@ export async function updateCriterion(
   const { error } = await supabase.from('criteria').update(patch).eq('id', criterionId)
 
   if (error) throw error
-  if (typeof patch.input_kind === 'string') {
-    await ensureDoubtQuestions(criterionId, inferInputKind(String(patch.name ?? '')))
-  }
   const refreshed = await supabase.from('criteria').select('*, criterion_questions(*)').eq('id', criterionId).single()
   if (refreshed.error) throw refreshed.error
   invalidateCachedPromises('sb:')
@@ -496,12 +482,14 @@ export async function fetchExpectedJurors(votingId: string) {
     .eq('voting_id', voting.id)
     .order('full_name')
   if (error) throw error
-  return (data ?? []).map((person) => ({
-    id: person.id,
-    fullName: person.full_name,
-    nameKey: person.name_key,
-    profile: person.evaluator_profile as Criterion['evaluatorProfile'],
-  }))
+  return (data ?? [])
+    .filter((person) => isEvaluatorProfileId(person.evaluator_profile))
+    .map((person) => ({
+      id: person.id,
+      fullName: person.full_name,
+      nameKey: person.name_key,
+      profile: person.evaluator_profile,
+    }))
 }
 
 export async function addExpectedJuror(

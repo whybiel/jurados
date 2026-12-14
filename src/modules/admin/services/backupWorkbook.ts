@@ -51,17 +51,12 @@ export interface BackupWorkbookInput {
   copilotQuestions: BackupQuestion[]
   copilotWeight: number
   teamCriterion: BackupCriterion
-  leaderQuestions: BackupQuestion[]
-  leaderWeight: number
   banca: BackupPerson[]
   mentors: BackupPerson[]
-  leaders: BackupPerson[]
   bancaScores: BackupMark[]
   copilotItems: BackupMark[]
   copilotAggregates: BackupAggregate[]
   teamScores: BackupMark[]
-  leaderItems: BackupMark[]
-  leaderAggregates: BackupAggregate[]
 }
 
 interface RosterRow {
@@ -147,59 +142,12 @@ export async function buildBackupWorkbook(input: BackupWorkbookInput): Promise<U
     coverageColumns: (letters) => letters.slice(0, mentorQuestionCount),
   })
 
-  const leaderColumns = buildProfileSheet(workbook, {
-    title: 'Bancada de Líderes',
-    sheetName: 'Bancada de Líderes',
-    personHeader: 'Líder',
-    blankLabel: 'Líder',
-    blankSlots: 8,
-    people: input.leaders,
-    groups: input.groups,
-    filled: input.filled,
-    scoreHeaders: input.leaderQuestions.map((question) => {
-      const weight = question.weight ?? 0
-      return weight > 0 ? `${question.label} (${weight}%)` : question.label
-    }),
-    instruction:
-      'Preencha só os grupos que o líder acompanhou. A nota usa o peso de cada pergunta. Grupo sem líder não é punido: esses 15% saem da conta só daquele grupo.',
-    valuesFor: (row) =>
-      input.filled
-        ? questionValues(
-            input.leaderQuestions.map((question) => question.key),
-            input.leaderItems,
-            input.leaderAggregates,
-            row.personId,
-            row.groupId,
-          )
-        : input.leaderQuestions.map(() => null),
-    extraFormulas: (letters) => {
-      const weights = input.leaderQuestions.map((question) => question.weight ?? 0)
-      const total = weights.reduce((sum, weight) => sum + weight, 0) || 1
-      const weighted = letters
-        .map((letter, index) => `${letter}{row}*${weights[index] ?? 0}`)
-        .join('+')
-      const span = `${letters[0]}{row}:${letters[letters.length - 1]}{row}`
-      return [
-        {
-          header: `Nota da bancada (${input.leaderWeight}%)`,
-          formula: (row) => {
-            const currentSpan = span.replaceAll('{row}', String(row))
-            const currentWeighted = weighted.replaceAll('{row}', String(row))
-            return `IF(COUNT(${currentSpan})<${letters.length},"",(${currentWeighted})/${total})`
-          },
-        },
-      ]
-    },
-    coverageColumns: () => [],
-  })
-
   buildResultSheet(workbook, input, {
     bancaScoreLetters: bancaColumns.scoreLetters,
     bancaCoverageLetter: bancaColumns.coverageLetter,
     mentorAverageLetter: mentorColumns.extraLetters[0] ?? 'F',
     mentorCoverageLetter: mentorColumns.coverageLetter,
     mentorTeamLetter: mentorColumns.scoreLetters[mentorQuestionCount] ?? 'E',
-    leaderNoteLetter: leaderColumns.extraLetters[0] ?? 'F',
   })
 
   const buffer = await workbook.xlsx.writeBuffer()
@@ -384,7 +332,6 @@ function buildResultSheet(
     mentorAverageLetter: string
     mentorCoverageLetter: string
     mentorTeamLetter: string
-    leaderNoteLetter: string
   },
 ) {
   const sheet = workbook.addWorksheet('Resultado')
@@ -392,7 +339,6 @@ function buildResultSheet(
     ...input.bancaCriteria.map((criterion) => ({ name: criterion.name, weight: criterion.weight })),
     { name: 'Uso do Microsoft Copilot', weight: input.copilotWeight },
     { name: input.teamCriterion.name, weight: input.teamCriterion.weight },
-    { name: 'Interação com a Bancada de Líderes', weight: input.leaderWeight },
   ]
 
   sheet.mergeCells('A1:L1')
@@ -400,7 +346,7 @@ function buildResultSheet(
   sheet.getCell('A1').value = `Resultado — ${input.votingName}`
   sheet.getCell('A1').font = { bold: true, size: 16, name: 'Calibri' }
   sheet.getCell('A2').value =
-    'As células cinza se calculam sozinhas no Excel ou no Google Planilhas. Amarelas podem ser editadas. Se a fórmula não rodar: some cada média vezes o peso e divida pela soma dos pesos. Sem líder naquele grupo, tire o peso da bancada da soma e da conta. Banca e Copilot usam só quem preencheu todos os grupos. Organização é a média de quem preencheu o grupo. Abaixo do mínimo, a nota aparece e o resultado fica provisório. Empate desempata pelo nome.'
+    'As células cinza se calculam sozinhas no Excel ou no Google Planilhas. Amarelas podem ser editadas. Se a fórmula não rodar: some cada média vezes o peso e divida pela soma dos pesos. Banca e Copilot usam só quem preencheu todos os grupos. Organização é a média de quem preencheu o grupo. Abaixo do mínimo, a nota aparece e o resultado fica provisório. Empate desempata pelo nome.'
   sheet.getCell('A2').alignment = { wrapText: true, vertical: 'middle' }
   sheet.getRow(2).height = 72
 
@@ -423,11 +369,9 @@ function buildResultSheet(
   const copilotLetter = columnName(3 + input.bancaCriteria.length)
   const qtdCopilotLetter = columnName(4 + input.bancaCriteria.length)
   const teamLetter = columnName(5 + input.bancaCriteria.length)
-  const leaderLetter = columnName(6 + input.bancaCriteria.length)
-  const consultasLetter = columnName(7 + input.bancaCriteria.length)
-  const notaLetter = columnName(8 + input.bancaCriteria.length)
-  const provisionalLetter = columnName(9 + input.bancaCriteria.length)
-  const positionLetter = columnName(10 + input.bancaCriteria.length)
+  const notaLetter = columnName(6 + input.bancaCriteria.length)
+  const provisionalLetter = columnName(7 + input.bancaCriteria.length)
+  const positionLetter = columnName(8 + input.bancaCriteria.length)
   const headers = [
     'Grupo',
     ...input.bancaCriteria.map((criterion) => `Média ${criterion.name}`),
@@ -435,8 +379,6 @@ function buildResultSheet(
     'Média do Copilot',
     'Mentores do Copilot',
     `Média ${input.teamCriterion.name}`,
-    'Média da Bancada',
-    'Consultas',
     'Nota final',
     'Provisório',
     'Posição',
@@ -481,18 +423,6 @@ function buildResultSheet(
       countCovered('Mentores', refs.mentorCoverageLetter, `A${row}`),
     )
     writeFormula(sheet, row, columnIndex(teamLetter), averageIfPresent('Mentores', refs.mentorTeamLetter, `A${row}`))
-    writeFormula(
-      sheet,
-      row,
-      columnIndex(leaderLetter),
-      averageIfPresent("'Bancada de Líderes'", refs.leaderNoteLetter, `A${row}`, true),
-    )
-    writeFormula(
-      sheet,
-      row,
-      columnIndex(consultasLetter),
-      `COUNTIFS('Bancada de Líderes'!A:A,A${row},'Bancada de Líderes'!${refs.leaderNoteLetter}:${refs.leaderNoteLetter},">=1")`,
-    )
 
     const weightRef = (offset: number) => `$U$${4 + offset}`
     const bancaSum = input.bancaCriteria
@@ -500,11 +430,10 @@ function buildResultSheet(
       .join('+')
     const copilotWeightRef = weightRef(input.bancaCriteria.length)
     const teamWeightRef = weightRef(input.bancaCriteria.length + 1)
-    const leaderWeightRef = weightRef(input.bancaCriteria.length + 2)
-    const numerator = `${bancaSum}+${copilotLetter}${row}*${copilotWeightRef}+${teamLetter}${row}*${teamWeightRef}+IF(${consultasLetter}${row}>=1,${leaderLetter}${row}*${leaderWeightRef},0)`
+    const numerator = `${bancaSum}+${copilotLetter}${row}*${copilotWeightRef}+${teamLetter}${row}*${teamWeightRef}`
     const denominator = input.bancaCriteria
       .map((_, criterionIndex) => weightRef(criterionIndex))
-      .concat([copilotWeightRef, teamWeightRef, `IF(${consultasLetter}${row}>=1,${leaderWeightRef},0)`])
+      .concat([copilotWeightRef, teamWeightRef])
       .join('+')
     writeFormula(sheet, row, columnIndex(notaLetter), `IF((${denominator})=0,0,ROUND((${numerator})/(${denominator}),2))`)
     writeFormula(
@@ -531,7 +460,7 @@ function buildResultSheet(
 
   sheet.getCell('N10').value = 'Classificação'
   sheet.getCell('N10').font = { bold: true, size: 14, name: 'Calibri' }
-  ;['Posição', 'Grupo', 'Nota', 'Consultas', 'Provisório'].forEach((header, index) => {
+  ;['Posição', 'Grupo', 'Nota', 'Provisório'].forEach((header, index) => {
     const cell = sheet.getCell(RESULT_HEADER_ROW, 14 + index)
     cell.value = header
     cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, name: 'Calibri' }
@@ -548,12 +477,6 @@ function buildResultSheet(
       sheet,
       row,
       17,
-      `IF(N${row}="","",INDEX($${consultasLetter}$${RESULT_FIRST_ROW}:$${consultasLetter}$${lastGroupRow},MATCH(N${row},${positionRange},0)))`,
-    )
-    writeFormula(
-      sheet,
-      row,
-      18,
       `IF(N${row}="","",INDEX($${provisionalLetter}$${RESULT_FIRST_ROW}:$${provisionalLetter}$${lastGroupRow},MATCH(N${row},${positionRange},0)))`,
     )
   })

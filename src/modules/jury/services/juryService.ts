@@ -12,7 +12,6 @@ export {
   toCriterionSubmission,
   type CriterionSubmission,
   type SubmitEvaluationPayload,
-  type SubmitGestorReviewPayload,
   type UpsertJuryParticipantPayload,
 } from './juryHelpers'
 
@@ -50,16 +49,4 @@ export function submitEvaluation(
   ...args: Parameters<typeof supabase.submitEvaluation>
 ): ReturnType<typeof supabase.submitEvaluation> {
   return impl().submitEvaluation(...args)
-}
-
-export function submitGestorReview(
-  ...args: Parameters<typeof supabase.submitGestorReview>
-): ReturnType<typeof supabase.submitGestorReview> {
-  return impl().submitGestorReview(...args)
-}
-
-export function fetchGestorAnswers(
-  ...args: Parameters<typeof supabase.fetchGestorAnswers>
-): ReturnType<typeof supabase.fetchGestorAnswers> {
-  return impl().fetchGestorAnswers(...args)
 }

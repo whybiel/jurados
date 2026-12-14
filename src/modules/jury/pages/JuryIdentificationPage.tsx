@@ -53,6 +53,7 @@ export default function JuryIdentificationPage() {
 
   const chooseRole = (nextProfile: EvaluatorProfileId) => {
     setPending(null)
+    setName('')
     setSubmitError(null)
     setSearchParams({ papel: nextProfile })
   }
@@ -68,7 +69,7 @@ export default function JuryIdentificationPage() {
     setSubmitError(null)
     try {
       await updateParticipant(parsed.data)
-      navigate(parsed.data.profile === 'gestores' ? juryPaths.doubts(votingSlug) : juryPaths.guide(votingSlug))
+      navigate(juryPaths.guide(votingSlug))
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Não foi possível continuar.')
       setIsSubmitting(false)
@@ -137,7 +138,7 @@ export default function JuryIdentificationPage() {
           </div>
         ) : null}
 
-        {!pending && (profile === 'banca' || profile === 'mentores') ? (
+        {!pending && profile === 'mentores' ? (
           <div className="flex w-full flex-col gap-3">
             <div className="flex items-center justify-between gap-3">
               <p className="text-fs14 font-semibold text-ink">{`Selecione seu nome · ${evaluatorProfileLabel(profile)}`}</p>
@@ -162,27 +163,33 @@ export default function JuryIdentificationPage() {
           </div>
         ) : null}
 
-        {!pending && profile === 'gestores' ? (
+        {!pending && profile === 'banca' ? (
           <form
             className="flex w-full flex-col gap-4"
             onSubmit={(event) => {
               event.preventDefault()
-              const parsed = identificationSchema.safeParse({ name, profile: 'gestores', projectName: '' })
+              const parsed = identificationSchema.safeParse({ name, profile: 'banca', projectName: '' })
               if (!parsed.success) {
                 setSubmitError(parsed.error.issues[0]?.message ?? 'Confira os dados.')
                 return
               }
               setSubmitError(null)
-              setPending({ name: parsed.data.name, profile: 'gestores', projectName: '' })
+              setPending({ name: parsed.data.name, profile: 'banca', projectName: '' })
             }}
           >
             <div className="flex items-center justify-between gap-3">
-              <p className="text-fs14 font-semibold text-ink">{evaluatorProfileLabel('gestores')}</p>
+              <p className="text-fs14 font-semibold text-ink">{evaluatorProfileLabel('banca')}</p>
               <button type="button" className="text-fs12 text-muted" onClick={() => chooseRoleClear(setSearchParams)}>
                 Trocar papel
               </button>
             </div>
-            <JuryTextField label="Nome e sobrenome *" value={name} onChange={(event) => setName(event.target.value)} />
+            <JuryTextField
+              label="Nome e sobrenome *"
+              value={name}
+              autoComplete="name"
+              onChange={(event) => setName(event.target.value)}
+            />
+            <p className="text-fs12 text-muted">Se a pessoa mudou, escreva o nome de quem vai avaliar agora.</p>
             <Button type="submit" fullWidth>
               Sou eu, continuar
             </Button>

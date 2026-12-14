@@ -125,10 +125,3 @@ export interface SubmitEvaluationPayload {
   groupId: string
   submissions: CriterionSubmission[]
 }
-
-export interface SubmitGestorReviewPayload {
-  votingId: string
-  participant: JuryParticipant
-  criterion: Criterion
-  groups: { groupId: string; draft: CriterionDraft }[]
-}

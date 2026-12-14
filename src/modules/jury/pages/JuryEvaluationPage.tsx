@@ -13,12 +13,8 @@ const EMPTY_DRAFT = { score: null, abstained: false, promptText: '', justificati
 
 export default function JuryEvaluationPage() {
   const { votingSlug = FEATURED_VOTING_ID } = useParams()
-  const { participant, drafts, submittedGroupIds, selectedGroupId, selectScore, setItemScore } = useJury()
+  const { drafts, submittedGroupIds, selectedGroupId, selectScore, setItemScore } = useJury()
   const { selectedGroup, criteria, scoredCount, isComplete } = useEvaluationSummary()
-
-  if (participant.profile === 'gestores') {
-    return <Navigate to={juryPaths.doubts(votingSlug)} replace />
-  }
 
   if (selectedGroupId && submittedGroupIds.includes(selectedGroupId)) {
     return <Navigate to={juryPaths.groups(votingSlug)} replace />

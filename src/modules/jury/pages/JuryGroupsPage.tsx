@@ -1,4 +1,4 @@
-import { Navigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { FEATURED_VOTING_ID } from '../../../global/constants/appConstants'
 import { juryPaths } from '../../../routes/paths'
 import { evaluatorProfileLabel } from '../../voting/constants/evaluatorProfiles'
@@ -12,10 +12,6 @@ export default function JuryGroupsPage() {
   const groups = useGroups()
   const { participant, submittedGroupIds, unlockedGroupIds, selectGroup } = useJury()
   const firstName = participant.name.trim().split(' ')[0]
-
-  if (participant.profile === 'gestores') {
-    return <Navigate to={juryPaths.doubts(votingSlug)} replace />
-  }
 
   return (
     <JuryLayout

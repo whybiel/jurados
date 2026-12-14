@@ -28,7 +28,6 @@ function RankingRow({
       <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
       <div className="flex min-w-0 flex-1 flex-col gap-[6px]">
         <p className="text-fs13 font-medium text-ink">{item.name}</p>
-        <p className="text-fs11 text-muted">{`consultas recebidas: ${item.consultationCount}`}</p>
         <div className="h-1 w-full rounded-pill bg-track">
           <div
             className="h-full rounded-pill"

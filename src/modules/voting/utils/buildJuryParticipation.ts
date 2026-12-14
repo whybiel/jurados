@@ -31,7 +31,10 @@ export interface JuryParticipationItem {
 const PROFILE_ORDER: Record<ScoreProfile, number> = {
   banca: 0,
   mentores: 1,
-  gestores: 2,
+}
+
+function isScoreProfile(profile: string): profile is ScoreProfile {
+  return profile === 'banca' || profile === 'mentores'
 }
 
 export function buildJuryParticipation(input: {
@@ -52,11 +55,10 @@ export function buildJuryParticipation(input: {
   }
 
   const matchedParticipantIds = new Set<string>()
-
   const evaluatedCount = (participantId: string) => coveredByParticipant.get(participantId)?.size ?? 0
 
   const fromRoster = input.expected
-    .filter((person) => person.profile !== 'gestores')
+    .filter((person) => isScoreProfile(person.profile))
     .map((person) => {
       const participant = input.participants.find(
         (item) => item.expectedJurorId === person.id || item.nameKey === person.nameKey,
@@ -76,20 +78,16 @@ export function buildJuryParticipation(input: {
     })
 
   const fromEntry = input.participants
-    .filter((participant) => !matchedParticipantIds.has(participant.id))
+    .filter((participant) => !matchedParticipantIds.has(participant.id) && isScoreProfile(participant.profile))
     .map((participant) => {
       const count = evaluatedCount(participant.id)
-      const isCompleted =
-        participant.profile === 'gestores'
-          ? participant.concluded
-          : activeGroupCount > 0 && count >= activeGroupCount
       return {
         participantId: participant.id,
         name: participant.fullName,
         profile: participant.profile,
         evaluatedGroupCount: count,
         activeGroupCount,
-        isCompleted,
+        isCompleted: activeGroupCount > 0 && count >= activeGroupCount,
         hasEntered: true,
         projectName: participant.projectName,
       }

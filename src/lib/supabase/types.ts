@@ -59,7 +59,7 @@ export interface CriterionRow {
   name: string
   description: string
   weight: number
-  evaluator_profile: 'banca' | 'mentores' | 'gestores'
+  evaluator_profile: 'banca' | 'mentores'
   input_kind: 'score' | 'rubric' | 'attendance' | 'questions'
   created_at: string
   updated_at: string
@@ -80,7 +80,7 @@ export interface ExpectedJurorRow {
   voting_id: string
   full_name: string
   name_key: string
-  evaluator_profile: 'banca' | 'mentores' | 'gestores'
+  evaluator_profile: 'banca' | 'mentores'
   created_at: string
   updated_at: string
 }
@@ -90,7 +90,7 @@ export interface JuryParticipantRow {
   voting_id: string
   full_name: string
   name_key: string
-  evaluator_profile: 'banca' | 'mentores' | 'gestores'
+  evaluator_profile: 'banca' | 'mentores'
   project_name: string | null
   concluded_at: string | null
   expected_juror_id: string | null

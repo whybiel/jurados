@@ -34,7 +34,7 @@ export function ExportBackupCard({ votingId }: { votingId: string }) {
     <Card className="flex flex-col gap-3 p-6">
       <h2 className="text-fs16 font-semibold text-ink">Plano B em Excel</h2>
       <p className="text-fs13 text-muted">
-        Quatro abas: Banca, Mentores, Bancada de Líderes e Resultado. As fórmulas recalculam a nota e a classificação.
+        Três abas: Banca, Mentores e Resultado. As fórmulas recalculam a nota e a classificação.
         A planilha em branco já traz os grupos. A com notas traz o que já foi enviado.
       </p>
       <div className="flex flex-wrap gap-3">

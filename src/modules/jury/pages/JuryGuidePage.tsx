@@ -1,22 +1,16 @@
-import { Navigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { ButtonLink } from '../../../global/components/ButtonLink'
 import { FEATURED_VOTING_ID } from '../../../global/constants/appConstants'
 import { juryPaths } from '../../../routes/paths'
 import { FINAL_SCORE_CAPTION } from '../../voting/constants/evaluatorProfiles'
 import { formatImportance } from '../../voting/utils/inputKind'
-import { useJury } from '../context/JuryContext'
 import { useProfileCriteria } from '../hooks/useProfileCriteria'
 import { JuryHeading } from '../components/JuryHeading'
 import { JuryLayout } from '../components/JuryLayout'
 
 export default function JuryGuidePage() {
   const { votingSlug = FEATURED_VOTING_ID } = useParams()
-  const { participant } = useJury()
   const criteria = useProfileCriteria()
-
-  if (participant.profile === 'gestores') {
-    return <Navigate to={juryPaths.doubts(votingSlug)} replace />
-  }
 
   const guideSteps = [
     {

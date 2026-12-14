@@ -158,9 +158,5 @@ export function ParticipantAdminCard({
 
 function participationLabel(person: JuryProgress): string {
   if (!person.hasEntered) return 'Ainda não entrou'
-  if (person.profile === 'gestores') {
-    const project = person.projectName ? ` · ${person.projectName}` : ''
-    return `${person.isCompleted ? 'Concluiu' : 'Em avaliação'}${project}`
-  }
   return `avaliou ${person.evaluatedGroupCount} de ${person.activeGroupCount} grupos`
 }

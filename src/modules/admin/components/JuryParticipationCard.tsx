@@ -37,6 +37,5 @@ export function JuryParticipationCard({ results }: { results: VotingResults }) {
 
 function statusLabel(person: VotingResults['juryProgress'][number]): string {
   if (!person.hasEntered) return 'Ainda não entrou'
-  if (person.profile === 'gestores') return person.isCompleted ? 'Concluiu' : 'Em avaliação'
   return `avaliou ${person.evaluatedGroupCount} de ${person.activeGroupCount} grupos`
 }

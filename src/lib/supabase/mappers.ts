@@ -1,6 +1,5 @@
 import { applyCanonicalCriterion } from '../../modules/voting/constants/eventCriteria'
 import { isEvaluatorProfileId } from '../../modules/voting/constants/evaluatorProfiles'
-import { isRetiredDoubtPrompt } from '../../modules/voting/constants/promptRubric'
 import type { Criterion, Group, InputKind, ScoringRule, Voting, VotingResults } from '../../modules/voting/types/voting'
 import type { CriterionQuestionRow, CriterionRow, GroupRow, VotingRow } from './types'
 
@@ -68,7 +67,6 @@ export function mapCriterionRow(
   row: CriterionRow & { criterion_questions?: CriterionQuestionRow[] | null },
 ): Criterion {
   const questions = [...(row.criterion_questions ?? [])]
-    .filter((question) => !isRetiredDoubtPrompt(question.prompt))
     .sort((left, right) => left.position - right.position)
     .map((question) => ({
       id: question.id,
@@ -118,7 +116,6 @@ export function emptyVotingResults(groupCount = 0): VotingResults {
     isProvisional: true,
     baseBancaCount: 0,
     baseMentorCount: 0,
-    baseManagerCount: 0,
     bancaMinRaters: 3,
     copilotMinRaters: 2,
     minimumsRelaxed: false,

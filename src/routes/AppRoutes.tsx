@@ -21,7 +21,6 @@ const JuryGuidePage = lazy(() => import('../modules/jury/pages/JuryGuidePage'))
 const JuryEvaluationPage = lazy(() => import('../modules/jury/pages/JuryEvaluationPage'))
 const JuryReviewPage = lazy(() => import('../modules/jury/pages/JuryReviewPage'))
 const JuryConfirmationPage = lazy(() => import('../modules/jury/pages/JuryConfirmationPage'))
-const JuryDoubtsPage = lazy(() => import('../modules/jury/pages/JuryDoubtsPage'))
 const JuryEntryPage = lazy(() => import('../modules/jury/pages/JuryEntryPage'))
 const JuryRolePage = lazy(() =>
   import('../modules/jury/pages/JuryEntryPage').then((module) => ({ default: module.JuryRolePage })),
@@ -34,7 +33,7 @@ export function AppRoutes() {
       <Route path="/" element={<JuryEntryPage />} />
       <Route path="/banca" element={<JuryRolePage profile="banca" />} />
       <Route path="/mentores" element={<JuryRolePage profile="mentores" />} />
-      <Route path="/duvidas" element={<JuryRolePage profile="gestores" />} />
+      <Route path="/duvidas" element={<Navigate to="/" replace />} />
 
       <Route path={adminPaths.login} element={<AdminLoginPage />} />
 
@@ -62,7 +61,7 @@ export function AppRoutes() {
         <Route path="avaliar" element={<JuryEvaluationPage />} />
         <Route path="revisao" element={<JuryReviewPage />} />
         <Route path="confirmacao" element={<JuryConfirmationPage />} />
-        <Route path="duvidas" element={<JuryDoubtsPage />} />
+        <Route path="duvidas" element={<Navigate to="identificacao" replace />} />
       </Route>
 
       <Route path="/:shortCode" element={<ShortCodePage />} />

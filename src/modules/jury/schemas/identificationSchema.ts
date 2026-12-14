@@ -10,6 +10,6 @@ export const identificationSchema = z
       .refine((value) => value.split(/\s+/).filter(Boolean).length >= 2, {
         message: 'Informe nome e sobrenome',
       }),
-    profile: z.enum(['banca', 'mentores', 'gestores'], { error: 'Escolha um papel' }),
+    profile: z.enum(['banca', 'mentores'], { error: 'Escolha um papel' }),
     projectName: z.string().trim().default(''),
   })

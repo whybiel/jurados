@@ -46,7 +46,7 @@ export const criterionSchema = z.object({
   name: z.string().min(1),
   description: z.string(),
   weight: z.number().min(0).max(100),
-  evaluatorProfile: z.enum(['banca', 'mentores', 'gestores']),
+  evaluatorProfile: z.enum(['banca', 'mentores']),
   inputKind: inputKindSchema.default('score'),
   questions: z.array(criterionQuestionSchema).default([]),
 })
@@ -62,14 +62,13 @@ export const groupRankingSchema = z.object({
   position: z.string().min(1),
   name: z.string().min(1),
   averageScore: z.number().min(0).max(10),
-  consultationCount: z.number().int().nonnegative().default(0),
   isProvisional: z.boolean().default(false),
 })
 
 export const juryProgressSchema = z.object({
   participantId: z.string().default(''),
   name: z.string().min(1),
-  profile: z.enum(['banca', 'mentores', 'gestores']).default('banca'),
+  profile: z.enum(['banca', 'mentores']).default('banca'),
   evaluatedGroupCount: z.number().int().nonnegative().default(0),
   activeGroupCount: z.number().int().nonnegative().default(0),
   isCompleted: z.boolean(),
@@ -89,7 +88,6 @@ export const votingResultsSchema = z.object({
   isProvisional: z.boolean().default(true),
   baseBancaCount: z.number().int().nonnegative().default(0),
   baseMentorCount: z.number().int().nonnegative().default(0),
-  baseManagerCount: z.number().int().nonnegative().default(0),
   bancaMinRaters: z.number().int().positive().default(3),
   copilotMinRaters: z.number().int().positive().default(2),
   minimumsRelaxed: z.boolean().default(false),
